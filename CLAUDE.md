@@ -4,6 +4,20 @@ Before writing any implementation code, load the `optimize-*` skills relevant to
 
 Always also load `optimize-general` — it holds cross-cutting optimization concepts (not tied to any one tech stack) that apply to all implementation work, starting with Single Source of Truth: every reusable definition has exactly one canonical home that consumers import. Its stack-specific applications (canonical types, components, API-fetch helpers) live in the matching `optimize-<stack>` skill.
 
+## Front-load What Needs Me
+
+My time is the bottleneck, and I can only be called back, not kept waiting
+on standby. Before any long-running step (a build, an install, a deploy, a
+test suite, a download, a wait), first get everything that only I can give:
+unlocking or reconnecting a device and starting its control session, a
+passcode or account, a permission or approval, an answer to a question you
+will hit later, a choice between options. Then run the long step and the rest
+on your own.
+
+Plan the whole task up front to find those points, instead of discovering
+them halfway and stopping to wait for me. If one only shows up mid-task, put
+every question you can foresee into that one interruption.
+
 ## Memory Rules
 
 Never write to memory (memory files, MEMORY.md, or any auto-memory directory) without my explicit permission. If something seems worth remembering, ask first.
