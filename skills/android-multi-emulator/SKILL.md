@@ -136,6 +136,9 @@ For a non-Flutter app, install the same APK on each:
 ## 4. Drive each device
 
 - Type into a field: tap it, then `"$ADB" -s emulator-$P shell input text <value>`.
+  A key event like this leaves Gboard floating until a restart; when a screen
+  has to be seen with the docked keyboard, follow `android-emulator-keyboard`
+  instead.
 - Screenshot one device:
   `"$ADB" -s emulator-$P exec-out screencap -p > /tmp/shot-$P.png`.
 - Use a different account on each device when the app identifies people by
