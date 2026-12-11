@@ -15,6 +15,7 @@ End users receive a multi-version range as one release. Long per-version lists w
 ## Procedure
 
 1. Identify the commit range. If the project uses `version:` in `pubspec.yaml` or similar, walk `git log` on that file to find the SHA at each version. Range is `<from_version_prev_bump>..<to_version_bump>`.
+   - For a store release, `<from_version>` is the **most recent release the store approved**, not the previous bump: a rejected release never reached users, so its changes still need telling. For Google Play, see `store-upload`'s "Google Play release notes" for where to look.
 2. Run `git log --oneline <range>` to see all commits in the range.
 3. Filter and group:
    - Drop pure refactors, chores, version bumps, internal-only changes.
