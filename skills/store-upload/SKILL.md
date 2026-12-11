@@ -1,15 +1,15 @@
 ---
 name: store-upload
-description: Build a Flutter app and upload it to App Store Connect (TestFlight), signing in with credentials from the project's .credentials/ folder (see the credentials skill). Google Play is planned, not built yet. Triggers on "upload to app store connect", "upload to testflight", "上傳 app store connect", "上傳 testflight", "upload to google play", "上傳 google play", "上傳到商店", "/store-upload".
+description: Build a Flutter app and upload it to App Store Connect (TestFlight) or release it on a Google Play track, signing in with credentials from the project's .credentials/ folder (see the credentials skill). Triggers on "upload to app store connect", "upload to testflight", "上傳 app store connect", "上傳 testflight", "upload to google play", "上傳 google play", "上傳到商店", "/store-upload".
 ---
 
 # Store Upload
 
 ## Why
 
-Uploading by hand means opening Xcode's Organizer and clicking through.
-App Store Connect takes an API credential instead, so a build can go
-up from the command line, with the credentials kept where the `credentials`
+Uploading by hand means opening Xcode's Organizer or Play Console and
+clicking through. Both stores take an API credential instead, so a build can
+go up from the command line, with the credentials kept where the `credentials`
 skill puts them: out of git and out of Claude's context.
 
 ## Credentials
@@ -21,7 +21,11 @@ denied to Claude; never open these files):
 |---|---|---|
 | `app-store-connect.p8` | App Store Connect API private key | App Store Connect → Users and Access → Integrations → App Store Connect API; role **Admin** (cloud-managed distribution signing needs it); downloadable once |
 | `app-store-connect.json` | `{"key_id": "...", "issuer_id": "..."}` | same page |
+| `google-play.json` | Google Play service-account key (JSON) | Google Cloud Console → IAM → Service accounts → Keys → Add key (JSON); then Play Console → Users and permissions → invite the service account's email with, on the app, **Release to production…** (or **Release apps to testing tracks** for testing tracks only) |
 | `store-uploads.json` | the last build number uploaded per store | written by the scripts |
+
+The Android bundle is signed by the project's own Gradle signing config
+(`android/key.properties` and its keystore), not by a file in `.credentials/`.
 
 ## Rules
 
@@ -38,7 +42,8 @@ denied to Claude; never open these files):
 ## Steps
 
 1. First time in a project: `bash ~/.claude/skills/credentials/init.sh
-   app-store-connect.p8 app-store-connect.json`. It creates the folder
+   app-store-connect.p8 app-store-connect.json google-play.json` (only the
+   stores in use). It creates the folder
    and lists which files are still missing. Tell the user
    exactly which files to put there and stop until they say it is done.
 2. App Store Connect / TestFlight:
@@ -47,17 +52,35 @@ denied to Claude; never open these files):
    `destination=upload` and the API key, which signs with a cloud-managed
    distribution certificate and uploads. The build shows in TestFlight after
    App Store Connect finishes processing (about 10–30 min).
-3. Report with the project's commit-status line rules; a successful upload
+3. Google Play: write the release notes first (below), then
+   `python3 ~/.claude/skills/store-upload/upload_android.py --notes <file>
+   [--track production] [--language en-US] [--rollout 1.0] [--no-build]`
+   — builds with the project's `./build_android` if it has one, else
+   `flutter build appbundle`; checks the build number against both
+   `store-uploads.json` and the highest versionCode already on Play; then
+   through the Play Developer API opens an edit, uploads the bundle, sets the
+   track's release (`completed`, or `inProgress` at `--rollout` below 1) and
+   commits. `--no-build` uploads a bundle already built from the current commit.
+   Ask the user the track and rollout before the build when they did not say.
+4. Report with the project's commit-status line rules; a successful upload
    changes no tracked file.
 
-## Google Play (planned)
+## Google Play release notes
 
-Not built yet. When asked to upload to Google Play, say it is not supported
-yet and offer to add it. The plan, so the pieces fit when it comes: the same
-folder and naming (`google-play.json`, a service-account key invited in Play
-Console with release rights; `upload-keystore.jks` + `upload-keystore.json`
-for the upload key), an `upload_android.py` beside `upload_ios.py` using
-`common.py`: `flutter build appbundle`, sign with the upload key, then the Play
-Developer API (edit → upload bundle → track release → commit), recording the
-build in `store-uploads.json` under `google-play`. It needs a machine with a
-JDK and the Android SDK.
+Write them with the `release-notes` skill, in the app's UI language, at most
+500 characters, without its markdown header line. The range starts at the
+**most recent release Google approved** on that track (`release-notes` step 1
+says why). The API cannot tell approved from rejected (a rejected release
+still reads `completed`); look in Play Console → the app → Test and release →
+the track → **Releases** tab, where each release reads "Available on Google
+Play" or "Update rejected". Find that version's bump commit with
+`git log -G'^version: ' -- pubspec.yaml`.
+
+## Sending for review
+
+While an app has a policy rejection open, Play will not send an API commit for
+review: the script then commits with `changesNotSentForReview=true` and says
+so. The release sits under Play Console → Publishing overview → "Changes not
+yet submitted for review"; pressing **Submit N changes for review** there sends
+it. That button also sends any other pending change listed with it, so check
+the list and ask the user before pressing it.

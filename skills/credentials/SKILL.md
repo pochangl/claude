@@ -38,8 +38,7 @@ each holds and where the user gets it. Files in use:
 | File | Service | Used by |
 |---|---|---|
 | `app-store-connect.p8`, `app-store-connect.json` | App Store Connect API | `store-upload` |
-| `google-play.json` | Google Play Developer API (service account) | `store-upload` (planned) |
-| `upload-keystore.jks`, `upload-keystore.json` | Android upload signing key | `store-upload` (planned) |
+| `google-play.json` | Google Play Developer API (service account) | `store-upload` |
 | `store-uploads.json` | not a secret: the last build number uploaded per store, written by the scripts | `store-upload` |
 
 Add a row when a new skill starts using a file here.
