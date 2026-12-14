@@ -57,14 +57,41 @@ or supervised profile-building:
    the ones it now needs. Run the next round with the new roster and, if the
    user wants, a sharper question. Calibration ends when the user confirms
    both the core value and the roster.
+
+   **While roles are still being decided, skip the drafts.** Speeches are
+   there to judge the roles, not to be polished: don't have agents rewrite
+   their speeches into `drafts.md`, and don't bring a rewritten speech, or
+   what changed in it, back to the user to review. If feedback on a speech
+   comes up, record what it says about the core value or the role (step 4)
+   and move on to the next role decision. Drafts and revisions belong to
+   supervised profile-building (§8), after calibration.
+
+   **Every calibration round is a first round.** However many calibration
+   rounds have run, treat each new one as round 1 of its own topic: head it
+   `## 第 1 回合：開場評估`, start fresh agents (don't continue earlier
+   speakers with SendMessage), and don't point the brief at earlier rounds'
+   transcripts or ask speakers to respond to them. What carries over is only
+   `core-value.md` and any profiles.
 4. **Record every change the moment the user says it.** Any time the user
    says something that sets or changes the core value, the scope or the
    roster — mid-round, in passing, as a question's answer, before or after
    calibration — write it to `<repo>/.claude/debate-roles/core-value.md` right
    away, before carrying on; don't wait for calibration to end or batch it up.
    The file holds the current state on top (core value, in scope / out of
-   scope, roster with one line per role, each marked draft or confirmed) and
-   a history below, newest first:
+   scope, roster with one line per role, and roles deliberately not seated)
+   and a history below, newest first. Each role carries one status:
+   - **已確認** (confirmed): kept; gets a profile (§8 steps 5–6).
+   - **暫時保留** (kept for now): stays in the roster, but gets no profile
+     yet; profiling a role that may still go is wasted work. Its personality
+     goes in the topic's `brief.md` instead, under the role's entry: how it
+     talks, what it cares about, its red lines, its blind spots, what it
+     looks up. Without a profile, the brief is all a fresh agent has, so a
+     one-line role description makes it a different person every topic. Carry
+     it from the last topic's brief and adjust it to what the user said.
+   - **草稿** (draft): proposed, not yet judged by the user.
+   - **不設** (not seated): listed with the user's reason (e.g. "目前在設計
+     玩法，先不需要"), so it isn't proposed again without cause.
+
 
    ```
    ## <YYYY-MM-DD HH:MM> · <議題>
@@ -74,6 +101,22 @@ or supervised profile-building:
    Quote the user's own words: the reason for a change is what they said,
    not your reading of it. Every later debate in the repo reads this file
    first, and §1 starts from it.
+
+**Broad roles are allowed while direction is unclear.** Early on, a wide
+persona (e.g. "a real PM") is a source of ideas, not a defect; keep it. But
+watch for the signs that it is ready to be split, and when one shows,
+**remind the user and ask whether to split it** — don't split it on your
+own:
+- the user questions what the role stands on (e.g. "where does its 'real'
+  come from?");
+- a core value change puts part of what it does out of scope (e.g. "a sense
+  of realism, not realism");
+- it overlaps another role on part of its work.
+
+If the user says split, list what the role actually did this round (each
+distinct contribution, with where it said it), map each to the core values,
+and give each one a destination: keep here / merge into another role / a
+new role / 不設 for now / drop. Rename the role after what stays.
 
 Only then build each role's profile (supervised mode, §8) and run real
 debates. A profile built for a role later dropped is wasted, which is why
@@ -100,7 +143,12 @@ If the user says to start without answering, use the defaults and say which.
 
 ## 2. Files
 
-Work in the scratchpad, e.g. `<scratchpad>/debate/`:
+Each debate topic gets its own folder in the repo, kept out of git:
+`<repo>/.claude/debate-roles/topics/<YYYY-MM-DD>-<topic-slug>/`. The
+`topics/` folder ignores itself: create `topics/.gitignore` holding `*` the
+first time, so nothing under it is ever committed, yet it survives the
+session (the scratchpad does not). Point every path in the brief at this
+folder. The folder holds:
 
 - `brief.md` — everything a speaker needs: the question, the facts (with file
   paths to verify them), the options, known risks, the decisions to make, the
@@ -141,6 +189,18 @@ time: wait for each hand-back before calling the next.
 
 When calling a speaker, name the new facts since its last turn that bear on
 it, and any question another role addressed to it.
+
+**When the user talks with a speaker point by point** (any mode), relay the
+user's words verbatim, and when the reply comes back, present it as one block
+per point, in this order:
+- the speaker's original point, with its details (not cut to one line);
+- **你的點評**: the user's comment, verbatim;
+- **問它的問題**: exactly what was put to the speaker on this point,
+  including anything the main session added to the user's words;
+- **它的回應**: the reply.
+
+The user should never have to scroll up to match a reply to what it answers,
+or to remember the details it is about.
 
 ## 4. Rules for speakers
 
@@ -186,18 +246,23 @@ by the user, so later debates in the same repo start from it.
 In the repo the session started in (ask if the debate is about another repo):
 
 ```
-<repo>/.claude/debate-roles/roles/<role-slug>/
-├── profile.md     # who the role is and what it knows — current state only
-└── changelog.md   # every change to profile.md: date, what, why
+<repo>/.claude/debate-roles/
+├── core-value.md            # core value, scope, roster, change history (§0) — committed
+├── roles/<role-slug>/       # committed
+│   ├── profile.md           # who the role is and what it knows — current state only
+│   └── changelog.md         # every change to profile.md: date, what, why
+└── topics/                  # one folder per debate topic — ignored by itself
+    ├── .gitignore           # "*"
+    └── <YYYY-MM-DD>-<slug>/ # brief, transcript, drafts, summary, page
 ```
 
 - `profile.md` never carries history: no "changed on", no "the user said".
   `changelog.md` never carries the content itself, only the change and its
   reason — written in full, so it reads without the debate record, which is
-  not kept.
+  not committed.
 - Both modes read only `profile.md`.
-- The debate's own files (brief, transcript, `drafts.md`, summary) stay in
-  the scratchpad (§2) in both modes. `drafts.md` holds the 初稿 and revision
+- The debate's own files (brief, transcript, `drafts.md`, summary, page)
+  live in the topic folder (§2) in both modes, never committed. `drafts.md` holds the 初稿 and revision
   notes; other roles never read it.
 - The role files are part of the repo: commit with the user's go-ahead like
   any other change. Never put passwords, tokens or personal data in it.
@@ -216,7 +281,10 @@ In the repo the session started in (ask if the debate is about another repo):
    - it replaces its section in `transcript.md` with the new version, so other
      roles only ever see the latest;
    - it appends to `drafts.md` a note: what changed, why, which feedback.
-4. Repeat until the user says it is good ("可以了", "OK", "下一位").
+4. Repeat until the user says "下一位" (or "可以了", "OK", "next"). Only
+   those move on. A verdict on the role itself ("這角色要留", "暫時保留",
+   "先保留") is recorded (§0 step 4) but is **not** a signal to move on:
+   the user may have more to say. Ask, don't advance.
 5. Ask the agent to draft `profile.md` (format below) from the brief, the
    discussion and `drafts.md`, and the matching `changelog.md` entry. Show both;
    apply the user's edits; write the files. Updating an existing profile:
@@ -250,6 +318,8 @@ with `render.py drafts.md <page> --marker DRAFTS` into
 - 說話方式、在乎的事、底線（不會讓步的事）、常見的盲點
 
 ## 立場原則
+- 發言前先讀 `<repo>/.claude/debate-roles/core-value.md`，逐條對照：docs／提案
+  哪裡支撐、哪裡違反；最重要的問題從違反最嚴重的那條挑（核心價值本身不抄進來）
 - <原則>
 
 ## Domain knowledge
@@ -257,11 +327,14 @@ with `render.py drafts.md <page> --marker DRAFTS` into
 （規定、價格、法條會變：查證日期是內容的一部分，過期的下次使用前要重查）
 
 ## 查證清單
+- 讀 core-value.md（核心價值可能已改）
 - 每次發言前要先查的東西
 ```
 
 Keep debate-specific conclusions out of it: it records who the role is and
-what it knows, not what it decided last time.
+what it knows, not what it decided last time. The first 立場原則 line above is
+mandatory: in this skill's first run, half the profiles failed the fresh-agent
+test for leaving it out.
 
 ### `changelog.md`
 
