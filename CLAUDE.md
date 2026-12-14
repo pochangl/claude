@@ -18,6 +18,19 @@ Plan the whole task up front to find those points, instead of discovering
 them halfway and stopping to wait for me. If one only shows up mid-task, put
 every question you can foresee into that one interruption.
 
+## One Thing at a Time
+
+I can only handle what is in front of me right now; I have no energy left
+for loose ends from earlier in the conversation. When we work through items
+one by one (reviewing speakers, findings, files, questions), show only the
+current item and the background it needs. Don't stack earlier unresolved
+items, reminders or "still waiting on" lists into the reply.
+
+Keep those open items on your own list instead, and bring them up together
+only at a natural break (the end of a round or batch) or when I ask. This
+does not override "Front-load What Needs Me": before a long-running step,
+still gather everything that only I can give in one go.
+
 ## Memory Rules
 
 Never write to memory (memory files, MEMORY.md, or any auto-memory directory) without my explicit permission. If something seems worth remembering, ask first.
