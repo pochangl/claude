@@ -52,3 +52,10 @@ gets missed, which is the whole reason it goes first.
 End every reply with a line giving the execution time for that prompt. Measure
 it on the machine (`date +%s` when the work starts and again when it ends),
 never estimate it.
+
+Below that, as the reply's very last line, put an end mark, so I can tell the
+reply is over even when I did not hear it finish or was not watching:
+
+```
+━━━━━━━━━━ 🔚
+```
