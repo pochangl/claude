@@ -190,17 +190,28 @@ time: wait for each hand-back before calling the next.
 When calling a speaker, name the new facts since its last turn that bear on
 it, and any question another role addressed to it.
 
-**When the user talks with a speaker point by point** (any mode), relay the
-user's words verbatim, and when the reply comes back, present it as one block
+**When the user talks with a speaker point by point** (any mode), relay
+only the user's words, verbatim. Don't add questions, framing or your reading
+of what they mean: the speaker can read the user's words, and an added
+question replaces the user's question with yours. If a comment is unclear to
+you, ask the user before relaying, not the speaker.
+
+When the reply comes back, open with one line naming the speaker and its
+place this round (e.g. `策略型核心玩家 · 本輪第 1 位`), then present one block
 per point, in this order:
 - the speaker's original point, with its details (not cut to one line);
 - **你的點評**: the user's comment, verbatim;
-- **問它的問題**: exactly what was put to the speaker on this point,
-  including anything the main session added to the user's words;
 - **它的回應**: the reply.
 
-The user should never have to scroll up to match a reply to what it answers,
-or to remember the details it is about.
+The user should never have to scroll up to see who is speaking, to match a
+reply to what it answers, or to remember the details it is about.
+
+When the user calls something **not yet defined**, the speaker answers only
+whether its point falls because of that, or what part of it stands without
+it; it doesn't guess how the thing should be defined, which is another
+topic. Record that thing as an open topic in `core-value.md` (§0 step 4)
+instead of taking it further this round. The speaker's side of this rule is in
+the brief's 規則 (§4).
 
 ## 4. Rules for speakers
 
