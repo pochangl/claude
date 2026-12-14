@@ -20,18 +20,76 @@ asks otherwise.
   turn the user critiques it and talks it over with that agent until satisfied;
   then the role's personality and domain knowledge are saved to a profile in
   the repo (with its change history kept apart), tested on a fresh agent, and
-  only then does the next role speak. See §8.
+  only then does the next role speak. See §8. Use it only after the core
+  value and roster are calibrated (§0).
 
 Both modes load saved profiles (§8) for any role that has one.
+
+## 0. Calibrate first: core value and roles, found round by round
+
+Roles are only as good as the value they serve, but the user usually can't
+name the core value up front: they find it by hearing the roles argue. So
+neither is fixed in advance; both are built over calibration rounds, and the
+rounds are where the user gets the ideas. When the repo has no settled core
+value and roster for this kind of decision (no
+`<repo>/.claude/debate-roles/core-value.md`), calibrate before any full debate
+or supervised profile-building:
+
+1. **Start wide, don't demand a core value.** Propose a broad roster that
+   covers many interests, plus any scope the user already gave (e.g.
+   "gameplay first, not implementation"). Don't ask the user to state the
+   core value before round 1; a hunch they offer is a draft, not a rule.
+2. **Run one round at a time.** Each calibration round is an opening round
+   (§3.1) in normal mode with the current roster, on a question the user picks
+   or an open one such as "what is the core and the most important problem?".
+   Then the judge writes the round summary (§6) plus:
+   - **Core value candidates**: 2–3 wordings of what the core value could be,
+     drawn from the speeches, each with which roles argued for it, what it
+     would put out of scope, and which roles it would drop or add.
+   - **Role assessment**: per role, what it contributed that no one else did,
+     whom it overlaps, and keep / merge / narrow / replace, with reasons.
+   - **Missing roles**: at most 3 viewpoints nobody represented, each with
+     what it cares about, what it looks up, and why no current role covers it.
+3. **Stop after each round** and show the user the summary. They react: pick
+   or reword a core value candidate, change the roster, or just say what the
+   round sparked. The core value leads: once it shifts, drop roles that only
+   serve out-of-scope interests (rather than keeping and muting them) and add
+   the ones it now needs. Run the next round with the new roster and, if the
+   user wants, a sharper question. Calibration ends when the user confirms
+   both the core value and the roster.
+4. **Record every change the moment the user says it.** Any time the user
+   says something that sets or changes the core value, the scope or the
+   roster — mid-round, in passing, as a question's answer, before or after
+   calibration — write it to `<repo>/.claude/debate-roles/core-value.md` right
+   away, before carrying on; don't wait for calibration to end or batch it up.
+   The file holds the current state on top (core value, in scope / out of
+   scope, roster with one line per role, each marked draft or confirmed) and
+   a history below, newest first:
+
+   ```
+   ## <YYYY-MM-DD HH:MM> · <議題>
+   - <核心價值 / 範圍 / 角色>：<改了什麼> — 使用者原話：「<…>」
+   ```
+
+   Quote the user's own words: the reason for a change is what they said,
+   not your reading of it. Every later debate in the repo reads this file
+   first, and §1 starts from it.
+
+Only then build each role's profile (supervised mode, §8) and run real
+debates. A profile built for a role later dropped is wasted, which is why
+supervised mode comes after calibration, not before.
 
 ## 1. Settle with the user before starting (one interruption)
 
 Ask everything at once, then run to the end without stopping:
 
-1. **The roles.** Propose 5–7 stakeholder roles plus a judge, each with what it
+1. **The roles.** Start from the roster in `core-value.md` when there is one;
+   otherwise calibrate first (§0). Propose 5–7 stakeholder roles plus a judge, each with what it
    cares about and what it should look up. Include a role whose job is to
    check facts against outside rules (law, platform policy, standards): it
-   tends to decide the outcome.
+   tends to decide the outcome. If the core value puts those out of scope, give
+   the seat to an evidence role instead (how comparable cases actually turned
+   out), limited to evidence: it must not act as a second judge.
    Look for saved profiles in `<repo>/.claude/debate-roles/roles/` first and reuse
    those roles by name; say which ones have a profile.
 2. **Priorities.** Does the user fix the goal's priority, or let roles argue it?
