@@ -355,6 +355,11 @@ what it knows, not what it decided last time. The first 立場原則 line above 
 mandatory: in this skill's first run, half the profiles failed the fresh-agent
 test for leaving it out.
 
+Write every path in a profile or changelog relative to the repo root (e.g.
+`.claude/debate-roles/core-value.md`), never as an absolute path on this
+machine: these files are committed, and a local path breaks on any other
+clone. This applies to the paths you pass a role when it drafts its profile.
+
 ### `changelog.md`
 
 Newest first:
