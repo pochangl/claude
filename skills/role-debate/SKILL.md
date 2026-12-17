@@ -213,6 +213,14 @@ topic. Record that thing as an open topic in `core-value.md` (§0 step 4)
 instead of taking it further this round. The speaker's side of this rule is in
 the brief's 規則 (§4).
 
+Don't wait for the user to say it mid-round: before the first speaker, list in
+the brief's facts what the docs leave undefined (from `core-value.md`'s open
+topics and what you find reading the docs), with the user's own words where
+they gave any, and tell speakers not to build on those things or guess how
+they will be defined. Without it, speakers build their main point on a gap
+and the user has to knock it down speaker by speaker; with it, they flag the
+part that depends on the gap themselves.
+
 ## 4. Rules for speakers
 
 They live in the 規則 section of [brief-template.md](brief-template.md), so
