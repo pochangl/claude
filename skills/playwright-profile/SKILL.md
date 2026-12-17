@@ -1,74 +1,60 @@
 ---
-name: playwright-project-profile
-description: Give a project its own persistent Playwright MCP browser profile, so its logins (Google, admin consoles, the app's own accounts) are kept across restarts and no other project can use or lock them. Use when a project needs a Playwright session that keeps state, or when Playwright fails with "Browser is already in use for …/ms-playwright-mcp/profile". Triggers on "獨立的 playwright session", "playwright 要保留狀態", "自己的 google profile", "playwright 被其它專案拿去用", "Browser is already in use", "own playwright profile", "/playwright-project-profile".
+name: playwright-profile
+description: Open a named Playwright browser profile that is shared by every project of this user and keeps its logins (Google, admin consoles, an app's own accounts). Use when the user names the profile to use, wants a browser login kept, or when the Playwright MCP fails with "Browser is already in use for …/ms-playwright-mcp/profile". Triggers on "用 <name> 的 playwright profile", "用 <name> 的 playwright", "開 <name> 的 playwright", "playwright 要保留狀態", "有哪些 playwright profile", "Browser is already in use", "use the <name> playwright profile", "/playwright-profile".
 user-invocable: true
 ---
 
-# Playwright Project Profile
+# Playwright Profile
 
-## Why
+Profiles belong to the user, not to a project: `~/.playwright-profiles/<name>`.
+Any project opens one by name, with no per-project setup and no restart of
+Claude Code.
 
-The user-scope `playwright` MCP server points every project at one shared
-browser profile (`~/.cache/ms-playwright-mcp/profile`). Only one browser can
-hold a profile at a time, so:
-
-- whichever Claude session starts Playwright first locks it, and every other
-  project then fails with `Browser is already in use for …/profile`;
-- logins made for one project (e.g. a client's Google account) are visible to
-  every other project.
-
-The fix is a **local-scope** override of the same server for the project,
-pointing at a profile inside the project. Local scope lives in `~/.claude.json`
-under that project only: private to this machine, never committed, and it wins
-over the user-scope server of the same name. Other projects keep the shared
-profile and are unaffected.
-
-## Set it up
-
-Run from anywhere inside the project:
+## Open the one the user named
 
 ```bash
-python3 ~/.claude/skills/playwright-project-profile/setup.py   # or: setup.py <project_root>
+python3 ~/.claude/skills/playwright-profile/pw.py list
+python3 ~/.claude/skills/playwright-profile/pw.py <name> open [url]
 ```
 
-It is the one place that does the setup, and it is safe to run again:
+- A window opens on the user's screen. If the profile is already open, even
+  from another Claude session, that window is reused and the url gets a new tab.
+- If the name does not exist the command stops and lists the existing ones.
+  A near match is probably a typo or mishearing: ask. Add `--new` only when the
+  user wants a new profile.
+- A new profile starts empty: the user signs in once in the window, typing
+  passwords and 2FA themselves.
 
-1. Copies the user-scope `playwright` server (command, args, env), swaps its
-   `--user-data-dir` for `<project>/.playwright-mcp/profile`, and adds it with
-   `claude mcp add-json -s local playwright …`.
-2. Creates `.playwright-mcp/profile` with mode `700` (owner only).
-3. Writes `.playwright-mcp/.gitignore` containing `*`, so the folder ignores
-   itself (snapshots, logs and the profile never reach git) and the project's
-   own `.gitignore` is left alone.
+## Drive it
 
-Check it with `claude mcp get playwright`: expect `Scope: Local config` and
-the project path in `Args`.
+Use `pw.py <name> <command>` for everything in that browser. The
+`mcp__playwright__*` tools control a **different** browser (the shared default
+profile), so do not use them for a named profile.
 
-## Then tell the user
+```bash
+pw.py <name> snapshot                          # page content with element refs
+pw.py <name> click e15
+pw.py <name> fill e20 "text"
+pw.py <name> screenshot --filename=/abs/path.png
+pw.py <name> --help                            # all commands
+```
 
-- **Restart Claude Code** in this project: a running session keeps its old
-  Playwright connection until it restarts.
-- The new profile starts empty: **sign in once** in the Playwright window
-  (the user types passwords and 2FA themselves). From then on the state stays.
-- **One session at a time per project.** Two Claude sessions open in the same
-  project share this profile, and the second cannot open the browser while the
-  first holds it. A profile per session would avoid that but loses its login
-  when the session ends, which defeats keeping state.
+- **Use absolute paths** for screenshots and uploads: commands run from
+  `~/.playwright-profiles/.work`, not from the project.
+- Snapshot links in the output (`.playwright-cli/….yml`) are relative to that
+  same folder.
+- Two sessions using one profile share its tabs. If other tabs are open, leave
+  them alone.
+- Leave the window open when done unless the user asks to close it
+  (`pw.py <name> close`). Logins are kept either way.
 
 ## Credentials on disk
 
-Playwright MCP saves page snapshots and console logs into `.playwright-mcp/`.
-A page that displays a secret (an OAuth client secret, an API key) lands there
-as plain text. After such a page, find the files by name only, without reading
+Page snapshots are saved in `~/.playwright-profiles/.work/.playwright-cli/`. A
+page that displays a secret (an OAuth client secret, an API key) lands there as
+plain text. After such a page, find the files by name only, without reading
 them, and delete them:
 
 ```bash
-grep -lE '<pattern of the secret, e.g. GOCSPX>' .playwright-mcp/*.yml .playwright-mcp/*.log
-```
-
-## Undo
-
-```bash
-claude mcp remove -s local playwright    # back to the shared user-scope profile
-rm -rf .playwright-mcp/profile           # drops the project's saved logins
+grep -rlE '<pattern of the secret, e.g. GOCSPX>' ~/.playwright-profiles/.work/.playwright-cli
 ```

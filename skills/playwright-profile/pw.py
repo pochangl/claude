@@ -1,68 +1,78 @@
 #!/usr/bin/env python3
-"""Give the current project its own persistent Playwright MCP browser profile.
+"""Open and drive named Playwright browser profiles shared by every project of this user.
 
-Copies the user-scope `playwright` MCP server from ~/.claude.json and re-adds it
-at local scope (private to this project, never in git) with
---user-data-dir=<project>/.playwright-mcp/profile. Creates that folder (mode 700)
-and drops a `*` .gitignore into .playwright-mcp/ so it ignores itself. Safe to run again.
+Usage:
+  pw.py list                        profiles, and which are open now
+  pw.py <name> open [url] [--new]   open the profile's window, or reuse it if already open
+                                    (--new is required to create a profile)
+  pw.py <name> <command> [args...]  any other playwright-cli command: snapshot, click, close...
 
-Usage: setup.py [project_root]   (default: git top-level of the cwd, else cwd)
+Each profile lives in ~/.playwright-profiles/<name>. Commands run from one fixed folder, so a
+browser is found from any project and page snapshots never land in a project's repo.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
-SERVER_NAME = "playwright"
-STATE_DIR = ".playwright-mcp"
-PROFILE_DIR = f"{STATE_DIR}/profile"
-DATA_DIR_FLAG = "--user-data-dir"
-CLAUDE_CONFIG = os.path.expanduser("~/.claude.json")
+CLI_PACKAGE = "@playwright/cli@0.1.26"
+PROFILES_DIR = os.path.expanduser("~/.playwright-profiles")
+WORK_DIR = os.path.join(PROFILES_DIR, ".work")
+NAME_PATTERN = re.compile(r"[a-z0-9][a-z0-9_-]*")
+NEW_FLAG = "--new"
+# Uploads and screenshots use paths in the calling project, outside WORK_DIR.
+CLI_ENV = {**os.environ, "PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS": "true"}
 
 
-def project_root() -> str:
-    if len(sys.argv) > 1:
-        return os.path.abspath(sys.argv[1])
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--show-toplevel"], text=True, stderr=subprocess.DEVNULL
-        ).strip()
-    except subprocess.CalledProcessError:
-        return os.getcwd()
+def cli(*args: str, capture: bool = False) -> subprocess.CompletedProcess:
+    return subprocess.run(["npx", "-y", CLI_PACKAGE, *args], cwd=WORK_DIR, env=CLI_ENV,
+                          text=True, stdout=subprocess.PIPE if capture else None)
 
 
-def main() -> None:
-    root = project_root()
-    profile = os.path.join(root, PROFILE_DIR)
+def profiles() -> list[str]:
+    return sorted(n for n in os.listdir(PROFILES_DIR) if NAME_PATTERN.fullmatch(n))
 
-    config = json.load(open(CLAUDE_CONFIG))
-    local = config.get("projects", {}).get(root, {}).get("mcpServers", {}).get(SERVER_NAME)
-    if local and f"{DATA_DIR_FLAG}={profile}" in local.get("args", []):
-        print(f"• already set up: {SERVER_NAME} uses {profile}")
-    else:
-        base = config.get("mcpServers", {}).get(SERVER_NAME)
-        if not base:
-            sys.exit(f"✗ no user-scope '{SERVER_NAME}' MCP server in {CLAUDE_CONFIG} to copy from")
-        server = dict(base)
-        server["args"] = [a for a in base.get("args", []) if not a.startswith(DATA_DIR_FLAG)]
-        server["args"].append(f"{DATA_DIR_FLAG}={profile}")
-        if local:
-            subprocess.run(["claude", "mcp", "remove", "-s", "local", SERVER_NAME], cwd=root, check=True,
-                           stdout=subprocess.DEVNULL)
-        subprocess.run(["claude", "mcp", "add-json", "-s", "local", SERVER_NAME, json.dumps(server)],
-                       cwd=root, check=True)
-        print(f"✓ {SERVER_NAME} (local scope) now uses {profile}")
 
-    os.makedirs(profile, exist_ok=True)
-    os.chmod(os.path.join(root, STATE_DIR), 0o700)
-    os.chmod(profile, 0o700)
+def open_names() -> set[str]:
+    result = cli("list", "--json", capture=True)
+    if result.returncode != 0:
+        sys.exit(f"✗ could not list browsers: {result.stdout}")
+    return {b["name"] for b in json.loads(result.stdout)["browsers"] if b["status"] == "open"}
 
-    # Self-ignoring folder: nothing inside it (snapshots, logs, the profile) ever reaches git,
-    # without touching the project's own .gitignore.
-    with open(os.path.join(root, STATE_DIR, ".gitignore"), "w") as f:
-        f.write("*\n")
-    print("→ restart Claude Code in this project, then sign in once in the Playwright window")
+
+def open_profile(name: str, args: list[str]) -> int:
+    create = NEW_FLAG in args
+    args = [a for a in args if a != NEW_FLAG]
+    path = os.path.join(PROFILES_DIR, name)
+    if not os.path.isdir(path):
+        if not create:
+            sys.exit(f"✗ no profile '{name}'. Existing: {', '.join(profiles()) or 'none'}. "
+                     f"Add {NEW_FLAG} to create it.")
+        os.mkdir(path, 0o700)
+    if name in open_names():
+        # `open` would restart the browser and drop the tabs another session may be using.
+        print(f"• '{name}' is already open, reusing it")
+        return cli(f"-s={name}", *(["tab-new", *args] if args else ["tab-list"])).returncode
+    return cli(f"-s={name}", "open", "--headed", "--browser=chrome", f"--profile={path}", *args).returncode
+
+
+def main() -> int:
+    os.makedirs(WORK_DIR, mode=0o700, exist_ok=True)
+    os.chmod(PROFILES_DIR, 0o700)
+    args = sys.argv[1:]
+    if args == ["list"]:
+        opened = open_names()
+        for name in profiles():
+            print(f"{name}{'  (open)' if name in opened else ''}")
+        return 0
+    if len(args) < 2 or not NAME_PATTERN.fullmatch(args[0]) or args[0] == "list":
+        sys.exit(__doc__)
+    name, command, *rest = args
+    if command == "open":
+        return open_profile(name, rest)
+    return cli(f"-s={name}", command, *rest).returncode
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
