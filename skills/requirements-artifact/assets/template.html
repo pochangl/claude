@@ -15,18 +15,19 @@ p{max-width:68ch;margin:0 0 10px}.band>p{margin-inline:auto;max-width:1240px}
 a{color:var(--red)}nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;margin-top:18px}nav a{flex:none;padding:10px 0}
 .q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:28px 0;border-top:2px solid var(--line)}
 .q ul{margin:0 0 10px;padding-left:1.2em}.q img{max-width:100%;max-height:560px;display:block;background:#fff;border:1px solid var(--soft)}
-.q.solo{grid-template-columns:minmax(0,68ch)}.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:36px}.ba img{max-width:100%;display:block;border:1px solid var(--soft);background:#fff}.cs h3{margin-top:28px}
-@media(max-width:760px){.ba{grid-template-columns:minmax(0,1fr)}}
+.q.solo{grid-template-columns:minmax(0,68ch)}.thumbs{display:flex;flex-wrap:wrap;gap:4px}.thumbs button{position:relative;display:block;min-height:0;padding:0;border:0;background:none}.thumbs img{display:block;width:44px;height:30px;object-fit:cover;object-position:left top;border:1px solid var(--line);background:#fff}.thumbs span{position:absolute;left:0;bottom:0;padding:0 3px;font-size:10px;line-height:1.4;font-weight:700;background:var(--ink);color:var(--bg)}
 .pics{display:grid;gap:22px;align-content:start}figure{margin:0}figcaption{font-size:13px;margin-top:6px}b.r{color:var(--red)}
 table{width:100%;border-collapse:collapse;margin-bottom:36px}caption{text-align:left;font-weight:700;font-size:21px;padding-bottom:8px}
 th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--soft)}th{border-bottom:2px solid var(--line);font-size:14px}
-td:first-child{width:18%;font-weight:700}td:nth-child(2){width:32%}td:nth-child(3){width:27%}td textarea{font-size:14px;padding:6px 8px}
+td:first-child{width:24%;font-weight:700}td:nth-child(2){width:29%}td:nth-child(3){width:25%}td textarea{font-size:14px;padding:6px 8px}
 .bar{padding-block:10px;background:var(--ink);color:var(--bg);position:sticky;top:0;z-index:2}.bar>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}#msg{flex:1 1 200px;font-size:14px}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}[hidden]{display:none}
-fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0 0 4px}.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}td .opt{padding:0}.checks{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:6px;font-weight:400}.checks .opt{padding:4px 0}.done{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 8px;background:var(--green);color:var(--panel);font-weight:700;line-height:1.5}.done b{font-size:22px;line-height:1}.done code{font-weight:400;opacity:.85}
+fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0 0 4px}.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}td .opt{padding:0}.checks{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:6px;font-weight:400}.checks .opt{padding:4px 0}.done{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 8px;background:var(--green);color:var(--panel);font-weight:700;line-height:1.5}.done b{font-size:22px;line-height:1}.done code{font-weight:400;opacity:.85}
 input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}.note{display:block;font-weight:700;margin-bottom:6px}
 button:disabled{opacity:.5;cursor:default}
 dialog{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;background:var(--panel);color:var(--ink);border:2px solid var(--line)}dialog::backdrop{background:rgb(0 0 0/.55)}#src{margin:10px 0}#found{min-height:3.3em;white-space:pre-line}
+#viewer{width:min(1240px,calc(100vw - 32px))}.vhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}.vhead h2{margin:0}.vhead button{flex:none;border:1px solid var(--line)}.vnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}#viewer-n{font-size:14px;white-space:nowrap}#viewer-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}#viewer-pics img{max-width:100%;display:block;border:1px solid var(--soft);background:#fff}#viewer-pics figure{scroll-margin-top:16px}#viewer-pics figcaption{font-size:15px;margin-top:6px}.vcol{font-size:20px;font-weight:700;padding-bottom:6px;border-bottom:2px solid var(--line)}.vgroup{grid-column:1/-1;margin:8px 0 0;font-size:17px}
+@media(max-width:760px){#viewer-pics{grid-template-columns:minmax(0,1fr)}.vcol{display:none}.vhead{flex-direction:column-reverse}.vnav{justify-content:flex-start}}
 .acts{display:flex;gap:12px}.acts button{border:1px solid var(--line)}#apply{background:var(--ink);color:var(--bg)}
 textarea{width:100%;font:inherit;padding:10px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);resize:vertical}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media(max-width:760px){html{scroll-padding-top:170px}#msg{flex-basis:100%}.q{grid-template-columns:minmax(0,1fr);gap:16px}}
@@ -36,12 +37,12 @@ textarea{width:100%;font:inherit;padding:10px 12px;background:var(--bg);color:va
 <p><b>版本 v1</b>，（整理日期）整理。</p>
 <p>（來源：哪份文件、日期、頁數。「現況」怎麼查的：比對程式碼、測試環境，或沒有比對。）</p>
 <p><b class="r">（缺什麼檔案或資料就寫在這裡，沒有就刪掉這段）</b></p>
-<nav><a href="#ask" id="ask-link">要問的問題</a><a href="#list">全部需求</a><a href="#changes" id="changes-link">改前改後</a></nav></header>
+<nav><a href="#ask" id="ask-link">要問的問題</a><a href="#list">全部需求</a></nav></header>
 <div class="band bar"><div><strong id="count"></strong><span id="msg" role="status">讀取中</span><button id="retry" hidden>重試</button><button id="copy">複製回答</button><button id="paste" disabled>貼上回答</button></div></div>
 <dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">貼上回答</h2><label for="src">把「複製回答」產生的文字整段貼進來，會自動填到對應的題目。</label><textarea id="src" rows="10"></textarea><p id="found" role="status"></p><div class="acts"><button id="apply" disabled>填入</button><button id="cancel">取消</button></div></dialog>
+<dialog id="viewer" aria-labelledby="viewer-t"><div class="vhead"><h2 id="viewer-t"></h2><div class="vnav"><button id="viewer-prev">‹ 上一張</button><span id="viewer-n"></span><button id="viewer-next">下一張 ›</button><button id="viewer-close">關閉</button></div></div><p id="viewer-w"></p><div id="viewer-pics"></div></dialog>
 <main><section class="band white" id="ask"><h2>要問的問題</h2><p>（圖從哪裡來；個資有沒有遮蔽。）每題可以複選，也可以直接打字。</p><div id="qs"></div></section>
-<section class="band" id="list"><h2>全部需求</h2><p>規格確認後勾<b>確認</b>；做完的項目會標出 <b>✓ 完成</b> 和對應的 commit。「註明」欄可以補充說明。</p><div id="ts"></div></section>
-<section class="band white" id="changes"><h2>改前改後</h2><p>已經改好的項目。畫面是在測試環境用假資料截的。</p><div id="cs"></div></section></main>
+<section class="band" id="list"><h2>全部需求</h2><p>規格確認後勾<b>確認</b>；做完的項目會標出 <b>✓ 完成</b> 和對應的 commit。「註明」欄可以補充說明。</p><div id="ts"></div></section></main>
 <script>{
 // ===== 內容：每次換成這次的需求，以下到「以下不用改」為止 =====
 // 本機暫存回答的名字，每個 artifact 用不同的名字。
@@ -62,17 +63,37 @@ const T=[
 ];
 // 已完成的需求：{需求代號: 對應的 commit}。完成與否由這裡決定，頁面上不能勾。
 const DONE={rename:'abc1234'};
-// 改前改後：[標題, 說明, 圖[]]；圖：[檔名, 標籤]，標籤例如「改前」「改後」。沒有就留空陣列，整個區塊會隱藏。
-const CHANGES=[];
+// 改前改後，小圖跟在需求的「完成」後面，點了在看圖視窗裡左右對照：{需求代號: [說明, 圖[]]}；圖：[檔名, 標籤, 描述]。
+// 圖要改前、改後成對排列；標籤寫「改前」「改後」，有好幾組時寫「改前：沒勾」「改後：沒勾」，冒號後面當成那一組的小標題。描述說明這張要看哪裡。
+// 兩個需求共用同一組圖時，值寫另一個代號，例如 "driver-car-name":"driver-columns"。
+const CHANGES={rename:["「行政看板」改成「行政任務」。",[["ba-rename-before.png","改前","選單上寫「行政看板」。"],["ba-rename-after.png","改後","選單上改成「行政任務」。"]]]};
 // ===== 以下不用改 =====
 
 const $=i=>document.getElementById(i);
 $('qs').innerHTML=Q.map(([t,i,w,a,pics=[]])=>`<article class="q${pics.length?'':' solo'}"><div><h3>${t}</h3><p>${w}</p>${a.map(([k,x,o])=>`<fieldset><legend>${x}</legend>${o.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled id="a-${i}-${k}-${n}" data-doc="answers/${i}" data-pick="${k}-${n}"><span>${y}</span></label>`).join('')}</fieldset>`).join('')}<label class="note" for="a-${i}-text">補充或其他回答</label><textarea disabled id="a-${i}-text" data-doc="answers/${i}" rows="3"></textarea></div>${pics.length?`<div class="pics">${pics.map(([f,k,c])=>`<figure><img src="${f}" alt="${k}：${c}"><figcaption><b>${k}</b>：${c}</figcaption></figure>`).join('')}</div>`:''}</article>`).join('');
 // 需求的勾選：[代號, 文字]。「完成」不能勾，寫在 DONE；舊資料裡的 done 勾選已不使用。
 const STEPS=[['confirm','確認']];
-$('cs').innerHTML=CHANGES.map(([t,w,pics])=>`<div class="cs"><h3>${t}</h3><p>${w}</p><div class="ba">${pics.map(([f,k])=>`<figure><a href="${f}" target="_blank"><img src="${f}" alt="${k}：${t}" loading="lazy"></a><figcaption><b>${k}</b></figcaption></figure>`).join('')}</div></div>`).join('');
-if(!CHANGES.length)for(const x of ['changes','changes-link'])$(x).hidden=true;
-$('ts').innerHTML=T.map(([c,r])=>`<table class="stack"><caption>${c}（${r.length} 項）</caption><thead><tr><th>項目</th><th>要做什麼</th><th>現況與備註</th><th>註明</th></tr></thead><tbody>${r.map(([k,t,...x])=>`<tr><td>${t}<div class="checks">${STEPS.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled data-doc="done/${k}" data-pick="${n}" aria-label="${y}：${t}"><span>${y}</span></label>`).join('')}${DONE[k]?`<span class="done"><b aria-hidden="true">✓</b>完成 <code>${DONE[k]}</code></span>`:''}</div></td>${x.map(y=>`<td>${y}</td>`).join('')}<td><textarea disabled data-doc="done/${k}" rows="2" placeholder="註明" aria-label="註明：${t}"></textarea></td></tr>`).join('')}</tbody></table>`).join('');
+// 改前改後的小圖：角落只標「前」「後」，點了在看圖視窗裡並排放大
+// 標籤「改前：沒勾」的冒號前面是改前／改後
+const side=l=>l.split('：')[0];
+const changeOf=k=>{const c=CHANGES[k];return typeof c==='string'?[c,CHANGES[c]]:[k,c]};
+const thumbs=(k,t)=>{const [key,c]=changeOf(k);if(!c)return '';const [,pics]=c;return `<span class="thumbs">${pics.map(([f,l],i)=>`<button type="button" data-change="${key}" data-title="${t}" data-i="${i}" title="${l}" aria-label="${l}：${t}（放大）"><img src="${f}" alt="" loading="lazy"><span>${side(l).replace(/^改/,'')}</span></button>`).join('')}</span>`};
+// 看圖視窗：依頁面順序在有改前改後的項目之間切換
+let viewing=0;
+const viewItems=()=>[...document.querySelectorAll('.thumbs button[data-i="0"]')].map(x=>x.dataset);
+const showChange=(n,pic=0)=>{const items=viewItems();viewing=n;const {change,title}=items[n];const [w,pics]=CHANGES[change];
+  $('viewer-t').textContent=title;$('viewer-w').textContent=w;$('viewer-n').textContent=`第 ${n+1}／${items.length} 張`;
+  $('viewer-prev').disabled=n===0;$('viewer-next').disabled=n===items.length-1;
+  const pairs=[];for(let i=0;i<pics.length;i+=2)pairs.push(pics.slice(i,i+2));
+  $('viewer-pics').innerHTML=pairs[0].map(([,l])=>`<div class="vcol">${side(l)}</div>`).join('')+pairs.map(pr=>{const g=pr[0][1].split('：')[1];return (g?`<h3 class="vgroup">${g}</h3>`:'')+pr.map(([f,l,d])=>`<figure><img src="${f}" alt="${l}：${title}"><figcaption><b>${side(l)}</b>${d?`　${d}`:''}</figcaption></figure>`).join('')}).join('');
+  if(!$('viewer').open)$('viewer').showModal();$('viewer').scrollTop=0;if(pic)$('viewer-pics').querySelectorAll('figure')[pic].scrollIntoView({block:'nearest'})};
+document.addEventListener('click',e=>{const b=e.target.closest('.thumbs button');if(!b)return;showChange(viewItems().findIndex(x=>x.title===b.dataset.title),+b.dataset.i)});
+$('viewer-prev').addEventListener('click',()=>showChange(viewing-1));
+$('viewer-next').addEventListener('click',()=>showChange(viewing+1));
+$('viewer').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('viewer-prev').disabled)showChange(viewing-1);if(e.key==='ArrowRight'&&!$('viewer-next').disabled)showChange(viewing+1)});
+$('viewer-close').addEventListener('click',()=>$('viewer').close());
+$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
+$('ts').innerHTML=T.map(([c,r])=>`<table class="stack"><caption>${c}（${r.length} 項）</caption><thead><tr><th>項目</th><th>要做什麼</th><th>現況與備註</th><th>註明</th></tr></thead><tbody>${r.map(([k,t,...x])=>`<tr><td>${t}<div class="checks">${STEPS.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled data-doc="done/${k}" data-pick="${n}" aria-label="${y}：${t}"><span>${y}</span></label>`).join('')}${DONE[k]?`<span class="done"><b aria-hidden="true">✓</b>完成 <code>${DONE[k]}</code></span>`:''}${thumbs(k,t)}</div></td>${x.map(y=>`<td>${y}</td>`).join('')}<td><textarea disabled data-doc="done/${k}" rows="2" placeholder="註明" aria-label="註明：${t}"></textarea></td></tr>`).join('')}</tbody></table>`).join('');
 
 if(!Q.length)for(const x of ['ask','ask-link','copy','paste'])$(x).hidden=true;
 const fields=[...document.querySelectorAll('[data-doc]')],docs={};

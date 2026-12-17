@@ -127,9 +127,20 @@ the same turn:
      `shot.py --path`. Look at every pair.
    - Remove only the containers and networks you started.
 2. **Copy** the pairs into the page folder (`ba-<name>-before.png`, …) and add
-   one `CHANGES` entry per change: title, what changed, and the pictures with
-   labels 改前 / 改後. Say there when a change follows a default because a
-   question is still unanswered.
+   them to `CHANGES` under the requirement's code: what changed, and the
+   pictures as `[file, label, description]`, in before/after pairs. Label them
+   改前 / 改後; with several pairs, `改前：沒勾` / `改後：沒勾`, where the part
+   after the colon titles the pair. The description says what to look at in
+   that picture ("車牌號碼後面多了託運司機和驗車人員"). They show as small
+   thumbnails after the item's 完成 mark, tagged 前 / 後, so a row barely grows.
+   A click opens the item's pictures side by side in a viewer inside the page,
+   under 改前 / 改後 column headings with each description, and ‹ 上一張 /
+   下一張 › (or ← →) step through the built items in page order:
+   an artifact cannot open its own files in a new tab ("this file cannot be
+   opened here"), so never link to a picture with `target="_blank"`. When one set of pictures covers two
+   requirements, give the second code the first code as its value. Say in the
+   text when a change follows a default because a question is still
+   unanswered.
 3. **Add the items to `DONE`** with the commit that built them, once the work
    is committed. Until then, leave `DONE` alone and say so in the report.
 4. Republish with the page and the new pictures.
