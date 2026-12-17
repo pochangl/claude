@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>（標題）</title>
+<meta name="claude:search" content="（一句話說明這頁：哪份需求、幾項、要問幾點；需求可以分別勾「確認」（規格已確認）和「完成」（已經做完）；提問可以勾選、打字、複製和貼上回答。）">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Schibsted+Grotesk:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--panel:light-dark(#fff,#24211e);--red:light-dark(#b8301a,#ff8a70);--line:light-dark(#141210,#8b837a);--soft:light-dark(#cfcac2,#3d3833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Schibsted Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.white{background:var(--panel)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.12;margin:0 auto 16px}h2{font-size:28px;line-height:1.2;margin:0 auto 12px}h3{font-size:19px;line-height:1.4;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 10px}.band>p{margin-inline:auto;max-width:1240px}
+a{color:var(--red)}nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;margin-top:18px}nav a{flex:none;padding:10px 0}
+.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:28px 0;border-top:2px solid var(--line)}
+.q ul{margin:0 0 10px;padding-left:1.2em}.q img{max-width:100%;max-height:560px;display:block;background:#fff;border:1px solid var(--soft)}
+.q.solo{grid-template-columns:minmax(0,68ch)}.pics{display:grid;gap:22px;align-content:start}figure{margin:0}figcaption{font-size:13px;margin-top:6px}b.r{color:var(--red)}
+table{width:100%;border-collapse:collapse;margin-bottom:36px}caption{text-align:left;font-weight:700;font-size:21px;padding-bottom:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--soft)}th{border-bottom:2px solid var(--line);font-size:14px}
+td:first-child{width:18%;font-weight:700}td:nth-child(2){width:32%}td:nth-child(3){width:27%}td textarea{font-size:14px;padding:6px 8px}
+.bar{padding-block:10px;background:var(--ink);color:var(--bg);position:sticky;top:0;z-index:2}.bar>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}#msg{flex:1 1 200px;font-size:14px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}[hidden]{display:none}
+fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0 0 4px}.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}td .opt{padding:0}.checks{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:6px;font-weight:400}.checks .opt{padding:4px 0}
+input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}.note{display:block;font-weight:700;margin-bottom:6px}
+button:disabled{opacity:.5;cursor:default}
+dialog{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;background:var(--panel);color:var(--ink);border:2px solid var(--line)}dialog::backdrop{background:rgb(0 0 0/.55)}#src{margin:10px 0}#found{min-height:3.3em;white-space:pre-line}
+.acts{display:flex;gap:12px}.acts button{border:1px solid var(--line)}#apply{background:var(--ink);color:var(--bg)}
+textarea{width:100%;font:inherit;padding:10px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);resize:vertical}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:760px){html{scroll-padding-top:170px}#msg{flex-basis:100%}.q{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--soft)}.stack td,.stack td:first-child,.stack td:nth-child(2){display:block;width:auto;border:0;padding:2px 0}.stack td:nth-child(3)::before{content:"現況：";font-weight:700}.stack td:empty{display:none}.stack td:last-child{padding-top:8px}}
+</style></head><body>
+<header class="band"><h1>（結論式標題，例如：第三期共 25 項需求，7 個地方要先問客戶）</h1>
+<p><b>版本 v1</b>，（整理日期）整理。</p>
+<p>（來源：哪份文件、日期、頁數。「現況」怎麼查的：比對程式碼、測試環境，或沒有比對。）</p>
+<p><b class="r">（缺什麼檔案或資料就寫在這裡，沒有就刪掉這段）</b></p>
+<nav><a href="#ask" id="ask-link">要問的問題</a><a href="#list">全部需求</a></nav></header>
+<div class="band bar"><div><strong id="count"></strong><span id="msg" role="status">讀取中</span><button id="retry" hidden>重試</button><button id="copy">複製回答</button><button id="paste" disabled>貼上回答</button></div></div>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">貼上回答</h2><label for="src">把「複製回答」產生的文字整段貼進來，會自動填到對應的題目。</label><textarea id="src" rows="10"></textarea><p id="found" role="status"></p><div class="acts"><button id="apply" disabled>填入</button><button id="cancel">取消</button></div></dialog>
+<main><section class="band white" id="ask"><h2>要問的問題</h2><p>（圖從哪裡來；個資有沒有遮蔽。）每題可以複選，也可以直接打字。</p><div id="qs"></div></section>
+<section class="band" id="list"><h2>全部需求</h2><p>每項有兩個勾選：<b>確認</b>是規格已經確認，<b>完成</b>是已經做完，「註明」欄可以補充說明。</p><div id="ts"></div></section></main>
+<script>{
+// ===== 內容：每次換成這次的需求，以下到「以下不用改」為止 =====
+// 本機暫存回答的名字，每個 artifact 用不同的名字。
+const KEY='（英文代號）-answers';
+// 提問：[標題, 代號, 為什麼要問, 子題[], 圖[]]。沒有要問的就留空陣列，整個提問區會隱藏。
+//   子題：[代號, 問句, 選項[]]；選項：[代號, 文字]
+//   圖：[檔名, 來源, 說明]。來源例如「原文」「現在的系統」；沒有圖就省略，這題會變成單欄。
+// 代號會存進回答：發布後可以調順序、改文字，但不要改代號，也不要重複使用刪掉的代號。
+const Q=[
+["鎖單要鎖到哪些頁面？","lock","需求只寫「其他人不能改」，沒說鎖哪些頁面。",[["scope","鎖的只有採購單，還是連其他任務也鎖？",[["0","只鎖採購單"],["1","其他任務也鎖"]]]],[["lock.png","原文","第 13 頁，第 5 項"],["app-lock.png","現在的系統","會計看板的狀態資訊。"]]],
+["舊照片要補浮水印嗎？","watermark","沒提到已經上傳的照片。",[["old","只處理之後上傳的，還是舊照片也要補？",[["0","只處理之後上傳的"],["1","舊照片也要補"]]]]]
+];
+// 需求：[分組, 項目[]]；項目：[代號, 名稱, 要做什麼, 現況與備註]。代號同樣不能改。
+const T=[
+["全域",[
+["rename","看板改名","「行政看板」改「行政任務」。",""],
+["search","統一搜尋","所有看板都能搜尋同一組欄位。","託運任務目前沒有搜尋框。"]]]
+];
+// ===== 以下不用改 =====
+
+const $=i=>document.getElementById(i);
+$('qs').innerHTML=Q.map(([t,i,w,a,pics=[]])=>`<article class="q${pics.length?'':' solo'}"><div><h3>${t}</h3><p>${w}</p>${a.map(([k,x,o])=>`<fieldset><legend>${x}</legend>${o.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled id="a-${i}-${k}-${n}" data-doc="answers/${i}" data-pick="${k}-${n}"><span>${y}</span></label>`).join('')}</fieldset>`).join('')}<label class="note" for="a-${i}-text">補充或其他回答</label><textarea disabled id="a-${i}-text" data-doc="answers/${i}" rows="3"></textarea></div>${pics.length?`<div class="pics">${pics.map(([f,k,c])=>`<figure><img src="${f}" alt="${k}：${c}"><figcaption><b>${k}</b>：${c}</figcaption></figure>`).join('')}</div>`:''}</article>`).join('');
+// 需求的兩種勾選：[代號, 文字]。舊資料只有 done，所以「完成」沿用這個代號。
+const STEPS=[['confirm','確認'],['done','完成']];
+$('ts').innerHTML=T.map(([c,r])=>`<table class="stack"><caption>${c}（${r.length} 項）</caption><thead><tr><th>項目</th><th>要做什麼</th><th>現況與備註</th><th>註明</th></tr></thead><tbody>${r.map(([k,t,...x])=>`<tr><td>${t}<div class="checks">${STEPS.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled data-doc="done/${k}" data-pick="${n}" aria-label="${y}：${t}"><span>${y}</span></label>`).join('')}</div></td>${x.map(y=>`<td>${y}</td>`).join('')}<td><textarea disabled data-doc="done/${k}" rows="2" placeholder="註明" aria-label="註明：${t}"></textarea></td></tr>`).join('')}</tbody></table>`).join('');
+
+if(!Q.length)for(const x of ['ask','ask-link','copy','paste'])$(x).hidden=true;
+const fields=[...document.querySelectorAll('[data-doc]')],docs={};
+for(const f of fields)(docs[f.dataset.doc]??=[]).push(f);
+const label={};
+for(const [t,i] of Q)label['answers/'+i]=t;
+for(const [,r] of T)for(const [k,t] of r)label['done/'+k]=t;
+const mine=new Set(),dirty=new Set(),busy=new Set(),timers={};
+let db=null,mode='loading';
+const say=(t,retry)=>{$('msg').textContent=t;$('retry').hidden=!retry};
+const read=p=>({title:label[p],picks:docs[p].filter(f=>f.dataset.pick&&f.checked).map(f=>f.dataset.pick),labels:docs[p].filter(f=>f.dataset.pick&&f.checked&&p[0]==='a').map(f=>f.nextElementSibling.textContent),text:docs[p].find(f=>!f.dataset.pick)?.value??''});
+const fill=(p,v)=>{if(!docs[p]||!v)return;for(const f of docs[p]){if(f.dataset.pick)f.checked=Array.isArray(v.picks)&&v.picks.includes(f.dataset.pick);else if(f.value!==String(v.text??''))f.value=String(v.text??'')}};
+const answered=p=>{const v=read(p);return v.picks.length>0||v.text.trim()!==''};
+const count=()=>{const ps=Object.keys(docs),reqs=ps.filter(p=>p.startsWith('done/')),n=k=>reqs.filter(p=>read(p).picks.includes(k)).length;$('count').textContent=`${Q.length?`已回答 ${ps.filter(p=>p.startsWith('answers/')&&answered(p)).length}／${Q.length} 題，`:''}${STEPS.map(([k,y])=>`已${y} ${n(k)}／${reqs.length} 項`).join('，')}`};
+const setLocked=x=>{for(const f of fields)f.disabled=x;$('paste').disabled=x};
+const unlock=()=>setLocked(false);
+const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...mine].map(p=>[p,read(p)]))));say('你填的內容只存在這個瀏覽器。填完請按「複製回答」傳給對方。')}catch{say('這個瀏覽器不能儲存。填完請按「複製回答」，離開後內容會消失。')}};
+const local=()=>{if(mode==='local')return;mode='local';let v={};try{v=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){reportError(e)}for(const p in v)if(docs[p]&&!dirty.has(p)){fill(p,v[p]);mine.add(p)}for(const p of dirty)mine.add(p);dirty.clear();unlock();count();keepLocal()};
+async function save(p){
+  clearTimeout(timers[p]);
+  if(mode!=='db'||busy.has(p)||!dirty.has(p))return;
+  busy.add(p);dirty.delete(p);say('儲存中');let ok=true;
+  try{await db.doc(p).set(read(p))}catch(e){ok=false;dirty.add(p);if(e?.code==='invalid_argument'){busy.delete(p);local();return}}
+  busy.delete(p);
+  if(!ok)say('沒有存成功，內容還在畫面上。',true);
+  else if(dirty.has(p))save(p);
+  else if(!dirty.size&&!busy.size)say('已儲存');
+}
+const changed=(f,wait)=>{const p=f.dataset.doc;dirty.add(p);count();if(mode==='local'){mine.add(p);return keepLocal()}clearTimeout(timers[p]);timers[p]=setTimeout(()=>save(p),wait)};
+document.addEventListener('input',e=>{if(e.target.dataset.doc)changed(e.target,e.target.dataset.pick?0:800)});
+document.addEventListener('focusout',e=>{const p=e.target.dataset?.doc;if(p&&dirty.has(p))save(p)});
+$('retry').addEventListener('click',()=>[...dirty].forEach(save));
+// 複製和貼上共用同一種文字格式，改格式時 toText 和 parse 要一起改。
+const NOTE='補充：',NONE='（未回答）',SEP='、';
+const toText=()=>Q.map(([t,i,,a])=>{const v=read('answers/'+i);const picks=a.map(([k,q,o])=>{const c=o.filter(([n])=>v.picks.includes(`${k}-${n}`)).map(x=>x[1]);return c.length?`- ${q}\n  ${c.join(SEP)}`:''}).filter(Boolean);return `${t}\n${[...picks,v.text.trim()&&NOTE+v.text.trim()].filter(Boolean).join('\n')||NONE}`}).join('\n\n');
+// 選項文字本身可能含有頓號，所以從開頭逐一比對選項，不能直接用頓號切開。對不上就回傳 null。
+const matchOptions=(line,o)=>{const ids=[];let rest=line;while(rest){const hit=o.filter(([,y])=>rest===y||rest.startsWith(y+SEP)).sort((x,y)=>y[1].length-x[1].length)[0];if(!hit)return null;ids.push(hit[0]);rest=rest.slice(hit[1].length+SEP.length)}return ids};
+// 回傳有回答的題目。認不得的文字放進補充欄，不會丟掉。
+const parse=src=>{
+  const found={};let cur=null;
+  for(const raw of src.split(/\r?\n/)){
+    const line=raw.trim(),q=Q.find(([t])=>t===line);
+    if(q){cur=found['answers/'+q[1]]={groups:q[3],group:null,picks:[],extra:[],note:null};continue}
+    if(!cur)continue;
+    if(cur.note){cur.note.push(raw);continue}
+    if(line.startsWith(NOTE)){cur.note=[line.slice(NOTE.length)];continue}
+    if(!line||line===NONE)continue;
+    const g=cur.groups.find(([,x])=>x===line.replace(/^[-*•]\s*/,''));
+    if(g){cur.group=g;continue}
+    const ids=cur.group&&matchOptions(line,cur.group[2]);
+    if(ids)cur.picks.push(...ids.map(n=>`${cur.group[0]}-${n}`));else cur.extra.push(line);
+  }
+  return Object.entries(found).map(([p,c])=>[p,{picks:c.picks,text:[...c.extra,(c.note??[]).join('\n').trim()].filter(Boolean).join('\n')},c.extra.length]).filter(([,v])=>v.picks.length||v.text);
+};
+const same=(p,v)=>{const now=read(p);return now.text.trim()===v.text&&[...now.picks].sort().join()===[...v.picks].sort().join()};
+const preview=()=>{
+  const got=parse($('src').value),over=got.filter(([p,v])=>answered(p)&&!same(p,v)),extra=got.filter(x=>x[2]);
+  $('apply').disabled=!got.length;
+  $('found').textContent=!$('src').value.trim()?'':!got.length?'找不到可以填入的回答。請確認貼上的是「複製回答」產生的整段文字。':[`會填入 ${got.length} 題，其他題目不變。`,over.length&&`會蓋掉現有的回答：${over.map(([p])=>label[p]).join(SEP)}`,extra.length&&`有對不上選項的文字，會放進補充欄：${extra.map(([p])=>label[p]).join(SEP)}`].filter(Boolean).join('\n');
+};
+const COPY=$('copy').textContent;
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(toText());$('copy').textContent='已複製'}catch{$('copy').textContent='無法複製'}
+  setTimeout(()=>$('copy').textContent=COPY,2000)});
+$('paste').addEventListener('click',()=>{$('src').value='';preview();$('dlg').showModal();$('src').focus()});
+$('src').addEventListener('input',preview);
+$('cancel').addEventListener('click',()=>$('dlg').close());
+$('apply').addEventListener('click',()=>{
+  if($('paste').disabled){$('found').textContent='現在連不上儲存空間，還不能填入。請先留著這段文字，重新整理頁面後再貼一次。';return}
+  for(const [p,v] of parse($('src').value)){fill(p,v);changed(docs[p][0],0)}
+  $('dlg').close()});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({drafts:Object.fromEntries([...dirty,...busy].map(p=>[p,read(p)]))}));
+async function start(state){
+  for(const p in state?.drafts||{})if(docs[p]){fill(p,state.drafts[p]);dirty.add(p)}
+  count();
+  const user=await window.claude?.use?.('user');
+  if(user&&await user.can('data.write')===false)local();
+  db=await window.claude?.use?.('db')??null;
+  if(!db)return local();
+  const COLS=['answers','done'],waiting=new Set(COLS);
+  const timer=setTimeout(()=>mode!=='local'&&say('還連不上儲存空間，正在重試。連上後就能填寫。'),10000);
+  for(const c of COLS)db.collection(c).onSnapshot(snap=>{
+    for(const d of snap.docs){const p=c+'/'+d.id;if(docs[p]&&!mine.has(p)&&!dirty.has(p)&&!busy.has(p)&&!docs[p].some(f=>f===document.activeElement&&!f.dataset.pick))fill(p,d.data())}
+    count();
+    if(!snap.metadata.fromCache&&waiting.delete(c)&&!waiting.size){clearTimeout(timer);if(mode==='local')return;mode='db';unlock();say('會自動儲存');[...dirty].forEach(save)}
+  },()=>{clearTimeout(timer);if(mode==='local')return;mode='off';setLocked(true);say('和儲存空間的連線中斷了。請先按「複製回答」，再重新整理頁面。')});
+}
+const boot=async d=>{try{await start(d)}catch{local()}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
