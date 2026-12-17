@@ -15,7 +15,9 @@ p{max-width:68ch;margin:0 0 10px}.band>p{margin-inline:auto;max-width:1240px}
 a{color:var(--red)}nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;margin-top:18px}nav a{flex:none;padding:10px 0}
 .q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:28px 0;border-top:2px solid var(--line)}
 .q ul{margin:0 0 10px;padding-left:1.2em}.q img{max-width:100%;max-height:560px;display:block;background:#fff;border:1px solid var(--soft)}
-.q.solo{grid-template-columns:minmax(0,68ch)}.pics{display:grid;gap:22px;align-content:start}figure{margin:0}figcaption{font-size:13px;margin-top:6px}b.r{color:var(--red)}
+.q.solo{grid-template-columns:minmax(0,68ch)}.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:36px}.ba img{max-width:100%;display:block;border:1px solid var(--soft);background:#fff}.cs h3{margin-top:28px}
+@media(max-width:760px){.ba{grid-template-columns:minmax(0,1fr)}}
+.pics{display:grid;gap:22px;align-content:start}figure{margin:0}figcaption{font-size:13px;margin-top:6px}b.r{color:var(--red)}
 table{width:100%;border-collapse:collapse;margin-bottom:36px}caption{text-align:left;font-weight:700;font-size:21px;padding-bottom:8px}
 th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--soft)}th{border-bottom:2px solid var(--line);font-size:14px}
 td:first-child{width:18%;font-weight:700}td:nth-child(2){width:32%}td:nth-child(3){width:27%}td textarea{font-size:14px;padding:6px 8px}
@@ -34,11 +36,12 @@ textarea{width:100%;font:inherit;padding:10px 12px;background:var(--bg);color:va
 <p><b>版本 v1</b>，（整理日期）整理。</p>
 <p>（來源：哪份文件、日期、頁數。「現況」怎麼查的：比對程式碼、測試環境，或沒有比對。）</p>
 <p><b class="r">（缺什麼檔案或資料就寫在這裡，沒有就刪掉這段）</b></p>
-<nav><a href="#ask" id="ask-link">要問的問題</a><a href="#list">全部需求</a></nav></header>
+<nav><a href="#ask" id="ask-link">要問的問題</a><a href="#list">全部需求</a><a href="#changes" id="changes-link">改前改後</a></nav></header>
 <div class="band bar"><div><strong id="count"></strong><span id="msg" role="status">讀取中</span><button id="retry" hidden>重試</button><button id="copy">複製回答</button><button id="paste" disabled>貼上回答</button></div></div>
 <dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">貼上回答</h2><label for="src">把「複製回答」產生的文字整段貼進來，會自動填到對應的題目。</label><textarea id="src" rows="10"></textarea><p id="found" role="status"></p><div class="acts"><button id="apply" disabled>填入</button><button id="cancel">取消</button></div></dialog>
 <main><section class="band white" id="ask"><h2>要問的問題</h2><p>（圖從哪裡來；個資有沒有遮蔽。）每題可以複選，也可以直接打字。</p><div id="qs"></div></section>
-<section class="band" id="list"><h2>全部需求</h2><p>每項有兩個勾選：<b>確認</b>是規格已經確認，<b>完成</b>是已經做完，「註明」欄可以補充說明。</p><div id="ts"></div></section></main>
+<section class="band" id="list"><h2>全部需求</h2><p>每項有兩個勾選：<b>確認</b>是規格已經確認，<b>完成</b>是已經做完，「註明」欄可以補充說明。</p><div id="ts"></div></section>
+<section class="band white" id="changes"><h2>改前改後</h2><p>已經改好的項目。畫面是在測試環境用假資料截的。</p><div id="cs"></div></section></main>
 <script>{
 // ===== 內容：每次換成這次的需求，以下到「以下不用改」為止 =====
 // 本機暫存回答的名字，每個 artifact 用不同的名字。
@@ -57,12 +60,16 @@ const T=[
 ["rename","看板改名","「行政看板」改「行政任務」。",""],
 ["search","統一搜尋","所有看板都能搜尋同一組欄位。","託運任務目前沒有搜尋框。"]]]
 ];
+// 改前改後：[標題, 說明, 圖[]]；圖：[檔名, 標籤]，標籤例如「改前」「改後」。沒有就留空陣列，整個區塊會隱藏。
+const CHANGES=[];
 // ===== 以下不用改 =====
 
 const $=i=>document.getElementById(i);
 $('qs').innerHTML=Q.map(([t,i,w,a,pics=[]])=>`<article class="q${pics.length?'':' solo'}"><div><h3>${t}</h3><p>${w}</p>${a.map(([k,x,o])=>`<fieldset><legend>${x}</legend>${o.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled id="a-${i}-${k}-${n}" data-doc="answers/${i}" data-pick="${k}-${n}"><span>${y}</span></label>`).join('')}</fieldset>`).join('')}<label class="note" for="a-${i}-text">補充或其他回答</label><textarea disabled id="a-${i}-text" data-doc="answers/${i}" rows="3"></textarea></div>${pics.length?`<div class="pics">${pics.map(([f,k,c])=>`<figure><img src="${f}" alt="${k}：${c}"><figcaption><b>${k}</b>：${c}</figcaption></figure>`).join('')}</div>`:''}</article>`).join('');
 // 需求的兩種勾選：[代號, 文字]。舊資料只有 done，所以「完成」沿用這個代號。
 const STEPS=[['confirm','確認'],['done','完成']];
+$('cs').innerHTML=CHANGES.map(([t,w,pics])=>`<div class="cs"><h3>${t}</h3><p>${w}</p><div class="ba">${pics.map(([f,k])=>`<figure><a href="${f}" target="_blank"><img src="${f}" alt="${k}：${t}" loading="lazy"></a><figcaption><b>${k}</b></figcaption></figure>`).join('')}</div></div>`).join('');
+if(!CHANGES.length)for(const x of ['changes','changes-link'])$(x).hidden=true;
 $('ts').innerHTML=T.map(([c,r])=>`<table class="stack"><caption>${c}（${r.length} 項）</caption><thead><tr><th>項目</th><th>要做什麼</th><th>現況與備註</th><th>註明</th></tr></thead><tbody>${r.map(([k,t,...x])=>`<tr><td>${t}<div class="checks">${STEPS.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled data-doc="done/${k}" data-pick="${n}" aria-label="${y}：${t}"><span>${y}</span></label>`).join('')}</div></td>${x.map(y=>`<td>${y}</td>`).join('')}<td><textarea disabled data-doc="done/${k}" rows="2" placeholder="註明" aria-label="註明：${t}"></textarea></td></tr>`).join('')}</tbody></table>`).join('');
 
 if(!Q.length)for(const x of ['ask','ask-link','copy','paste'])$(x).hidden=true;
