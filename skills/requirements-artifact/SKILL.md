@@ -1,6 +1,6 @@
 ---
 name: requirements-artifact
-description: Turn requirements in any format (PDF, Word, Excel, images, a pasted message, a URL) into an artifact page that lists every requirement with 確認 (spec confirmed) and 完成 (done) checkboxes and a 註明 note box, plus the open questions for the client with options, a free-text box, pictures of the source and of the current system, and copy / paste of the answers. Triggers on "整理需求", "需求整理成 artifact", "列出需求", "需求清單", "requirements to artifact", "/requirements-artifact".
+description: Turn requirements in any format (PDF, Word, Excel, images, a pasted message, a URL) into an artifact page that lists every requirement with a 確認 (spec confirmed) checkbox, a fixed 完成 (done) mark with its commit, and a 註明 note box, plus the open questions for the client with options, a free-text box, pictures of the source and of the current system, and copy / paste of the answers. Triggers on "整理需求", "需求整理成 artifact", "列出需求", "需求清單", "requirements to artifact", "/requirements-artifact".
 user-invocable: true
 ---
 
@@ -10,8 +10,9 @@ Turns a client's requirements, in whatever form they arrive, into one page the
 team works from:
 
 - **全部需求**: every requirement, grouped the way the source groups them, each
-  with what to do, how things stand today, two checkboxes, **確認** (the
-  spec is confirmed) and **完成** (it is built), and a **註明** box for notes.
+  with what to do, how things stand today, a **確認** checkbox (the
+  spec is confirmed), a **✓ 完成** mark with the commit once it is built, and a
+  **註明** box for notes.
 - **要問的問題**: only what is genuinely unclear, each with why it is unclear,
   sub-questions with options to tick, a free-text box, and pictures: the part
   of the source in question and the matching screen of the current system.
@@ -59,8 +60,9 @@ Chinese for this user).
      e.g. "第三期共 25 項需求，7 個地方要先問客戶"; version, date, source, the
      "還缺" line or nothing), and the intro under 要問的問題;
    - the content block between `===== 內容` and `===== 以下不用改`: `KEY`, `Q`,
-     `T`. Its comments give the formats. `Q=[]` hides the questions, copy and
-     paste.
+     `T`, `DONE`, `CHANGES`. Its comments give the formats. `Q=[]` hides the
+     questions, copy and paste; `DONE={}` and `CHANGES=[]` start empty (see
+     "When items are built").
 7. **Check it locally** with Playwright before publishing: stub
    `window.claude` (`use('db')` returning a doc/collection mock whose
    `onSnapshot` answers once with `metadata.fromCache:false`; `use('user')`
@@ -82,13 +84,15 @@ Chinese for this user).
 
 Saved data is keyed by codes, not by position or wording: question code and
 option codes (`answers/<question>`, picks `<sub>-<option>`) and requirement
-codes (`done/<code>`, picks `confirm` / `done`). After publishing:
+codes (`done/<code>`, pick `confirm`). After publishing:
 
 - reorder and reword freely, but never change a code, and never reuse the code
   of something deleted;
 - new questions, options and requirements get new codes;
-- the 完成 tick is stored as `done` because pages before 確認 existed only had
-  that one tick; keep it.
+- 完成 is not a checkbox: it is the `DONE` map in the page, `{code: commit}`,
+  set by whoever builds the item. When an item is built and committed, add it
+  to `DONE` and republish. Old saved data may still hold a `done` pick; it is
+  ignored.
 
 ## Updating a published page
 
@@ -103,6 +107,41 @@ codes (`done/<code>`, picks `confirm` / `done`). After publishing:
   for page features.
 - A change to the page code that is worth keeping goes back into
   `assets/template.html` too, so the next page starts with it.
+
+## When items are built
+
+When requirements from the page are implemented, record them on the page in
+the same turn:
+
+1. **Before / after screenshots**, taken the same way for both:
+   - Export the code before the change without touching the repo
+     (`git archive <base> <dir> | tar -x -C <scratch>`), run it against
+     throwaway seed data in its own containers, and capture each changed
+     screen; then run the changed working tree against the **same** data and
+     capture the same screens with the same script.
+   - Check that the "after" server really runs the new code (grep a changed
+     line inside the container) before capturing; a failed first run can leave
+     the old server up, and the "after" shots then equal the "before" ones.
+   - Save every shot with `keep-screenshots` (`<HHMMSS>-<name>-before.png` /
+     `-after.png`). Never overwrite a kept shot: a retake gets a new name from
+     `shot.py --path`. Look at every pair.
+   - Remove only the containers and networks you started.
+2. **Copy** the pairs into the page folder (`ba-<name>-before.png`, …) and add
+   one `CHANGES` entry per change: title, what changed, and the pictures with
+   labels 改前 / 改後. Say there when a change follows a default because a
+   question is still unanswered.
+3. **Add the items to `DONE`** with the commit that built them, once the work
+   is committed. Until then, leave `DONE` alone and say so in the report.
+4. Republish with the page and the new pictures.
+
+## Notes left on the page
+
+People write questions and remarks in the 註明 boxes. Read them
+(`db_list` on `done`) whenever you update the page, answer each one in chat,
+fix the page when the remark shows it was unclear, and write the answer into
+that 註明 under the original text (keep what they wrote; the document needs its
+current `ifVersion`). A public artifact needs `shared_live:"public"` on every
+`db_write`.
 
 ## Reading the answers
 

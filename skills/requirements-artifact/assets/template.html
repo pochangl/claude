@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>（標題）</title>
-<meta name="claude:search" content="（一句話說明這頁：哪份需求、幾項、要問幾點；需求可以分別勾「確認」（規格已確認）和「完成」（已經做完）；提問可以勾選、打字、複製和貼上回答。）">
+<meta name="claude:search" content="（一句話說明這頁：哪份需求、幾項、要問幾點；需求可以勾「確認」（規格已確認），完成的項目標出 commit；提問可以勾選、打字、複製和貼上回答。）">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Schibsted+Grotesk:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--panel:light-dark(#fff,#24211e);--red:light-dark(#b8301a,#ff8a70);--line:light-dark(#141210,#8b837a);--soft:light-dark(#cfcac2,#3d3833)}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--panel:light-dark(#fff,#24211e);--red:light-dark(#b8301a,#ff8a70);--line:light-dark(#141210,#8b837a);--soft:light-dark(#cfcac2,#3d3833);--green:light-dark(#2e7d32,#7fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Schibsted Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
@@ -23,7 +23,7 @@ th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:
 td:first-child{width:18%;font-weight:700}td:nth-child(2){width:32%}td:nth-child(3){width:27%}td textarea{font-size:14px;padding:6px 8px}
 .bar{padding-block:10px;background:var(--ink);color:var(--bg);position:sticky;top:0;z-index:2}.bar>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}#msg{flex:1 1 200px;font-size:14px}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}[hidden]{display:none}
-fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0 0 4px}.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}td .opt{padding:0}.checks{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:6px;font-weight:400}.checks .opt{padding:4px 0}
+fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0 0 4px}.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}td .opt{padding:0}.checks{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:6px;font-weight:400}.checks .opt{padding:4px 0}.done{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 8px;background:var(--green);color:var(--panel);font-weight:700;line-height:1.5}.done b{font-size:22px;line-height:1}.done code{font-weight:400;opacity:.85}
 input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}.note{display:block;font-weight:700;margin-bottom:6px}
 button:disabled{opacity:.5;cursor:default}
 dialog{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;background:var(--panel);color:var(--ink);border:2px solid var(--line)}dialog::backdrop{background:rgb(0 0 0/.55)}#src{margin:10px 0}#found{min-height:3.3em;white-space:pre-line}
@@ -40,7 +40,7 @@ textarea{width:100%;font:inherit;padding:10px 12px;background:var(--bg);color:va
 <div class="band bar"><div><strong id="count"></strong><span id="msg" role="status">讀取中</span><button id="retry" hidden>重試</button><button id="copy">複製回答</button><button id="paste" disabled>貼上回答</button></div></div>
 <dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">貼上回答</h2><label for="src">把「複製回答」產生的文字整段貼進來，會自動填到對應的題目。</label><textarea id="src" rows="10"></textarea><p id="found" role="status"></p><div class="acts"><button id="apply" disabled>填入</button><button id="cancel">取消</button></div></dialog>
 <main><section class="band white" id="ask"><h2>要問的問題</h2><p>（圖從哪裡來；個資有沒有遮蔽。）每題可以複選，也可以直接打字。</p><div id="qs"></div></section>
-<section class="band" id="list"><h2>全部需求</h2><p>每項有兩個勾選：<b>確認</b>是規格已經確認，<b>完成</b>是已經做完，「註明」欄可以補充說明。</p><div id="ts"></div></section>
+<section class="band" id="list"><h2>全部需求</h2><p>規格確認後勾<b>確認</b>；做完的項目會標出 <b>✓ 完成</b> 和對應的 commit。「註明」欄可以補充說明。</p><div id="ts"></div></section>
 <section class="band white" id="changes"><h2>改前改後</h2><p>已經改好的項目。畫面是在測試環境用假資料截的。</p><div id="cs"></div></section></main>
 <script>{
 // ===== 內容：每次換成這次的需求，以下到「以下不用改」為止 =====
@@ -60,17 +60,19 @@ const T=[
 ["rename","看板改名","「行政看板」改「行政任務」。",""],
 ["search","統一搜尋","所有看板都能搜尋同一組欄位。","託運任務目前沒有搜尋框。"]]]
 ];
+// 已完成的需求：{需求代號: 對應的 commit}。完成與否由這裡決定，頁面上不能勾。
+const DONE={rename:'abc1234'};
 // 改前改後：[標題, 說明, 圖[]]；圖：[檔名, 標籤]，標籤例如「改前」「改後」。沒有就留空陣列，整個區塊會隱藏。
 const CHANGES=[];
 // ===== 以下不用改 =====
 
 const $=i=>document.getElementById(i);
 $('qs').innerHTML=Q.map(([t,i,w,a,pics=[]])=>`<article class="q${pics.length?'':' solo'}"><div><h3>${t}</h3><p>${w}</p>${a.map(([k,x,o])=>`<fieldset><legend>${x}</legend>${o.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled id="a-${i}-${k}-${n}" data-doc="answers/${i}" data-pick="${k}-${n}"><span>${y}</span></label>`).join('')}</fieldset>`).join('')}<label class="note" for="a-${i}-text">補充或其他回答</label><textarea disabled id="a-${i}-text" data-doc="answers/${i}" rows="3"></textarea></div>${pics.length?`<div class="pics">${pics.map(([f,k,c])=>`<figure><img src="${f}" alt="${k}：${c}"><figcaption><b>${k}</b>：${c}</figcaption></figure>`).join('')}</div>`:''}</article>`).join('');
-// 需求的兩種勾選：[代號, 文字]。舊資料只有 done，所以「完成」沿用這個代號。
-const STEPS=[['confirm','確認'],['done','完成']];
+// 需求的勾選：[代號, 文字]。「完成」不能勾，寫在 DONE；舊資料裡的 done 勾選已不使用。
+const STEPS=[['confirm','確認']];
 $('cs').innerHTML=CHANGES.map(([t,w,pics])=>`<div class="cs"><h3>${t}</h3><p>${w}</p><div class="ba">${pics.map(([f,k])=>`<figure><a href="${f}" target="_blank"><img src="${f}" alt="${k}：${t}" loading="lazy"></a><figcaption><b>${k}</b></figcaption></figure>`).join('')}</div></div>`).join('');
 if(!CHANGES.length)for(const x of ['changes','changes-link'])$(x).hidden=true;
-$('ts').innerHTML=T.map(([c,r])=>`<table class="stack"><caption>${c}（${r.length} 項）</caption><thead><tr><th>項目</th><th>要做什麼</th><th>現況與備註</th><th>註明</th></tr></thead><tbody>${r.map(([k,t,...x])=>`<tr><td>${t}<div class="checks">${STEPS.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled data-doc="done/${k}" data-pick="${n}" aria-label="${y}：${t}"><span>${y}</span></label>`).join('')}</div></td>${x.map(y=>`<td>${y}</td>`).join('')}<td><textarea disabled data-doc="done/${k}" rows="2" placeholder="註明" aria-label="註明：${t}"></textarea></td></tr>`).join('')}</tbody></table>`).join('');
+$('ts').innerHTML=T.map(([c,r])=>`<table class="stack"><caption>${c}（${r.length} 項）</caption><thead><tr><th>項目</th><th>要做什麼</th><th>現況與備註</th><th>註明</th></tr></thead><tbody>${r.map(([k,t,...x])=>`<tr><td>${t}<div class="checks">${STEPS.map(([n,y])=>`<label class="opt"><input type="checkbox" disabled data-doc="done/${k}" data-pick="${n}" aria-label="${y}：${t}"><span>${y}</span></label>`).join('')}${DONE[k]?`<span class="done"><b aria-hidden="true">✓</b>完成 <code>${DONE[k]}</code></span>`:''}</div></td>${x.map(y=>`<td>${y}</td>`).join('')}<td><textarea disabled data-doc="done/${k}" rows="2" placeholder="註明" aria-label="註明：${t}"></textarea></td></tr>`).join('')}</tbody></table>`).join('');
 
 if(!Q.length)for(const x of ['ask','ask-link','copy','paste'])$(x).hidden=true;
 const fields=[...document.querySelectorAll('[data-doc]')],docs={};
@@ -84,7 +86,7 @@ const say=(t,retry)=>{$('msg').textContent=t;$('retry').hidden=!retry};
 const read=p=>({title:label[p],picks:docs[p].filter(f=>f.dataset.pick&&f.checked).map(f=>f.dataset.pick),labels:docs[p].filter(f=>f.dataset.pick&&f.checked&&p[0]==='a').map(f=>f.nextElementSibling.textContent),text:docs[p].find(f=>!f.dataset.pick)?.value??''});
 const fill=(p,v)=>{if(!docs[p]||!v)return;for(const f of docs[p]){if(f.dataset.pick)f.checked=Array.isArray(v.picks)&&v.picks.includes(f.dataset.pick);else if(f.value!==String(v.text??''))f.value=String(v.text??'')}};
 const answered=p=>{const v=read(p);return v.picks.length>0||v.text.trim()!==''};
-const count=()=>{const ps=Object.keys(docs),reqs=ps.filter(p=>p.startsWith('done/')),n=k=>reqs.filter(p=>read(p).picks.includes(k)).length;$('count').textContent=`${Q.length?`已回答 ${ps.filter(p=>p.startsWith('answers/')&&answered(p)).length}／${Q.length} 題，`:''}${STEPS.map(([k,y])=>`已${y} ${n(k)}／${reqs.length} 項`).join('，')}`};
+const count=()=>{const ps=Object.keys(docs),reqs=ps.filter(p=>p.startsWith('done/')),n=k=>reqs.filter(p=>read(p).picks.includes(k)).length;$('count').textContent=`${Q.length?`已回答 ${ps.filter(p=>p.startsWith('answers/')&&answered(p)).length}／${Q.length} 題，`:''}${STEPS.map(([k,y])=>`已${y} ${n(k)}／${reqs.length} 項`).join('，')}，已完成 ${reqs.filter(p=>DONE[p.slice(5)]).length}／${reqs.length} 項`};
 const setLocked=x=>{for(const f of fields)f.disabled=x;$('paste').disabled=x};
 const unlock=()=>setLocked(false);
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...mine].map(p=>[p,read(p)]))));say('你填的內容只存在這個瀏覽器。填完請按「複製回答」傳給對方。')}catch{say('這個瀏覽器不能儲存。填完請按「複製回答」，離開後內容會消失。')}};
