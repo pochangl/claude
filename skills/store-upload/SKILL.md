@@ -19,7 +19,7 @@ denied to Claude; never open these files):
 
 | File | What | Where it comes from |
 |---|---|---|
-| `app-store-connect.p8` | App Store Connect API private key | App Store Connect → Users and Access → Integrations → App Store Connect API; role **Admin** (cloud-managed distribution signing needs it); downloadable once |
+| `app-store-connect.p8` | App Store Connect API private key | App Store Connect → Users and Access → Integrations → App Store Connect API; role App Manager is enough when this Mac can sign for distribution, **Admin** when the upload must sign in the cloud; downloadable once |
 | `app-store-connect.json` | `{"key_id": "...", "issuer_id": "..."}` | same page |
 | `google-play.json` | Google Play service-account key (JSON) | Google Cloud Console → IAM → Service accounts → Keys → Add key (JSON); then Play Console → Users and permissions → invite the service account's email with, on the app, **Release to production…** (or **Release apps to testing tracks** for testing tracks only) |
 | `store-uploads.json` | the last build number uploaded per store | written by the scripts |
@@ -48,10 +48,21 @@ The Android bundle is signed by the project's own Gradle signing config
    exactly which files to put there and stop until they say it is done.
 2. App Store Connect / TestFlight:
    `python3 ~/.claude/skills/store-upload/upload_ios.py`
-   — `flutter build ipa` (archive), then `xcodebuild -exportArchive` with
-   `destination=upload` and the API key, which signs with a cloud-managed
-   distribution certificate and uploads. The build shows in TestFlight after
-   App Store Connect finishes processing (about 10–30 min).
+   — `flutter build ipa`. When that also exported a signed `.ipa` (this Mac
+   can sign for distribution: Xcode signed in to the team, or a distribution
+   certificate in the keychain), the script uploads it with `xcrun altool`
+   and the API key, which needs no more than an upload role. Otherwise it
+   runs `xcodebuild -exportArchive` with `destination=upload` and the API
+   key, which signs with a cloud-managed distribution certificate and needs
+   the key's role to be **Admin** (`Cloud signing permission error` means it
+   is not). The build shows in TestFlight after App Store Connect finishes
+   processing (about 10–30 min).
+   `--ipa <file>` uploads a signed `.ipa` already built for the current
+   `pubspec.yaml` version (checked against the ipa's own Info.plist) without
+   building — for when the build exported one but a later step failed.
+   `flutter build ipa` exports only while Xcode can reach the team's account;
+   `No Accounts` from it means it could not, and the upload then needs the
+   Admin key or Xcode signed in again.
 3. Google Play: write the release notes first (below), then
    `python3 ~/.claude/skills/store-upload/upload_android.py --notes <file>
    [--track production] [--language en-US] [--rollout 1.0] [--no-build]`
