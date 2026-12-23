@@ -37,9 +37,9 @@ If the extension makes the path's name misleading, serve the same endpoint under
 
 ## 4. Response Fields Are Added, Never Changed
 
-Adding a field is safe. To change a field's name, type or meaning, add a new field and mark the old one deprecated; remove it when it expires, so responses do not carry fields nobody reads forever.
+Adding a field is safe. To change a field's name, type or meaning, add a new field and mark the old one deprecated; remove it once it has expired and is checked to be unused (`optimize-comment` rule 4), so responses do not carry fields nobody reads forever.
 
-- **Correct:** add `best_seconds` beside `best`, deprecate `best`, delete it after its date.
+- **Correct:** add `best_seconds` beside `best`, deprecate `best`, delete it after its date once no client still reads it.
 - **Incorrect:** changing what `best` holds in place, or keeping both fields with no end date.
 
 A field that keeps its meaning but loses its use — the feature behind it is gone — is different: it stays in the response, marked potentially deprecated with no removal date (`optimize-comment` rule 6). Taking it out is a breaking change for every released client that parses the response.

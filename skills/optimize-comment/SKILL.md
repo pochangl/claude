@@ -61,16 +61,22 @@ A deprecation note — a `deprecated` comment, Go's `// Deprecated:`, Dart's `@D
 - **Since when**: the date it was deprecated, `YYYY-MM-DD`.
 - **Removal date**: when it may be removed. Default to **3 months after** the deprecation date unless the user names another.
 - **The replacement**: what callers should use instead.
+- **The check before removing**: to confirm nothing uses it any more, naming who still does today (e.g. the last app version that reads it).
 
-Without dates nobody can tell later whether the thing is safe to delete.
+Without dates nobody can tell later whether the thing is safe to delete. The date alone does not make it safe: it says when to look, not that the last user is gone. When it comes, check callers in the repo and its related projects, and released clients still in use; if anything still uses it, move the date instead of deleting.
 
 ```python
 # Bad — no dates; nobody knows when it can go
 # deprecated: clients read pictures from public_user_profile/set/
 
-# Good
+# Bad — reads as safe to delete on the day
 # deprecated since 2026-10-13, remove after 2027-01-13: clients read
 # pictures from public_user_profile/set/
+
+# Good
+# deprecated since 2026-10-13, remove after 2027-01-13: clients read
+# pictures from public_user_profile/set/. Before removing, check it is
+# really unused: app versions up to 3.9.40 read it.
 ```
 
 When the codebase has a structured way to declare it (e.g. a `deprecated_since` / `sunset` pair on a view), set those instead of, or in addition to, the comment, using the same dates.
