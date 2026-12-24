@@ -15,3 +15,6 @@ skills/synced/
 
 # Claude Code moves removed skills here before purging them — not ours to track.
 skills/.trash/
+
+__pycache__/
+*.pyc
