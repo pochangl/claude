@@ -31,6 +31,10 @@ only at a natural break (the end of a round or batch) or when I ask. This
 does not override "Front-load What Needs Me": before a long-running step,
 still gather everything that only I can give in one go.
 
+## Wrong Session
+
+A question plainly about another project: say it's the wrong session in one line; don't investigate.
+
 ## Memory Rules
 
 Never write to memory (memory files, MEMORY.md, or any auto-memory directory) without my explicit permission. If something seems worth remembering, ask first.
