@@ -1,6 +1,6 @@
 ---
 name: optimize-test-loop
-description: Use this skill whenever running tests repeatedly while iterating — fixing a failing case, mutation-testing a fixture, checking a change to one handler. Triggers on "run the tests again", "rerun", "mutation test", "break it and see it fail", or any loop of edit → test → edit.
+description: Use this skill whenever running tests repeatedly while iterating — fixing a failing case, mutation-testing a fixture, checking a change to one handler. Triggers on "run the tests again", "rerun", "mutation test", "break it and see it fail", any loop of edit → test → edit, or a long list of release checks in which one fails ("continue after a failure", "出錯後繼續測", "不要從頭開始測").
 ---
 
 While iterating, run the narrowest set of tests that can answer the question you are asking. CI (CodeBuild here) runs the full suites and blocks a deploy on failure; locally, the only unfiltered runs are the checks CI cannot perform, once, right before a deploy.
@@ -27,6 +27,20 @@ Commits carry filtered greens. CI runs the suites it can run and blocks the depl
 ## 4. Never Parallelise Runs That Share State
 
 Two runs against one database, one port or one seeded fixture set corrupt each other's answers. If a loop is slow because of a shared resource, shorten each run with a filter; do not start a second one beside it.
+
+## 5. A Long List Goes On After a Failure, It Does Not Start Over
+
+For a list of slow checks that must all pass before a release (device runs, end-to-end scenarios, a manual checklist), treat the list as a circle:
+
+- **A real failure:** repeat it to see how often it comes, then fix it. While the fix is being made, go on with the next checks on the same build, to find other failures early.
+- **A new build with a fix** makes every earlier pass invalid. Begin on it with the check that failed, go on forward from where the run was, past the end round to the start, and take the invalid ones there.
+- **Finished** only when every check has passed on one and the same build, the last one.
+- **What invalidates nothing:** a change to docs or tests only, a version bump alone, and a run lost to the network, a missed tap or the script itself (repeat that run).
+
+Keep a table through the run (check, runs needed, passed, build, state), so it survives an interruption and nothing is called passed on an older build.
+
+- **Correct:** check 40 of 138 fails; 41 to 55 run while it is fixed; the new build runs 40, then 56 to 138, then 1 to 39 and 41 to 55.
+- **Incorrect:** starting again at 1 after each fix, or shipping with 1 to 39 passed only on the build before the fix.
 
 ## Do Not
 
