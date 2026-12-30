@@ -52,6 +52,17 @@ Then one row per task:
 
 Status is one of `queued`, `running`, `done`, `failed`, `committed`.
 
+**Show every change at once.** When the queue changes — a task added, started,
+queued, done, failed, committed or dropped — the reply of that same turn
+carries the current board as a short table, without being asked. No change, no
+table.
+
+- Write it for the user: number, the task in plain words in the user's
+  language, status, and what a queued task waits for. Leave out the board
+  file's internal columns (touches, agent ids).
+- You only wake when the user writes or an agent reports, so that is when it
+  is shown; do not poll to show it sooner.
+
 ## Scheduling
 
 ### Conflict check
@@ -82,7 +93,7 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
      rules — never a failed task's half-finished changes without asking the
      user first.
   3. When the commit agent reports back, mark those tasks `committed`, then
-     start the next iteration from the queue.
+     start the next iteration from the queue and show the board.
 - Read-only tasks don't wait for iterations or commits; run them whenever.
 
 ## Briefing a subagent
@@ -109,9 +120,9 @@ truly can't be ordered — normally just queue the second one.
   read-only task.
 - **New task** — add it to the board, run the conflict check, then either
   start it (joining the current iteration) or report it as queued behind task
-  #N. Reply in the same turn.
-- **Status** — give the board as a short table: running, queued, done since
-  last report.
+  #N. Reply in the same turn, with the board.
+- **Status** — show the board even if nothing changed: running, queued, done
+  since last report.
 - **Change of plan for a running task** — use SendMessage to that agent; if it
   must stop, stop it with TaskStop and tell the user what it left behind.
 - **"Leave dispatcher mode"** — finish or hand off what's running as the user
@@ -120,7 +131,8 @@ truly can't be ordered — normally just queue the second one.
 ## When a subagent finishes
 
 Relay in a few lines: task #, result, files changed, anything the user must
-decide. Agents' reports aren't shown to the user — the summary is all they
-see. If an agent reports success, spot-check one claim cheaply (e.g. `git
-diff --stat` matches the files it listed) before calling it done. On failure,
-mark it `failed`, say why, and ask whether to retry, re-scope or drop it.
+decide — then the board. Agents' reports aren't shown to the user — the
+summary is all they see. If an agent reports success, spot-check one claim
+cheaply (e.g. `git diff --stat` matches the files it listed) before calling it
+done. On failure, mark it `failed`, say why, and ask whether to retry,
+re-scope or drop it.
