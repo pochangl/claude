@@ -96,6 +96,24 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
      start the next iteration from the queue and show the board.
 - Read-only tasks don't wait for iterations or commits; run them whenever.
 
+### Subtasks: places to stop
+
+Split a big task into subtasks, so that something urgent can go in between
+instead of waiting for the whole task.
+
+- **Each subtask ends in a state that works and could be committed.** If a cut
+  would leave the code broken, it is in the wrong place.
+- On the board they are rows of their own under the task's number: 3a, 3b, 3c,
+  each with its own touches. A later one is `queued` behind the one before it.
+- Brief the agent on the whole task and its subtasks, but have it do **only
+  the first, then stop and report**.
+- When it reports, look at the queue before going on. If the user has added
+  something urgent that conflicts with the task, commit the finished subtask
+  (step 2 above) and run the urgent task first. Otherwise go straight on.
+- Go on by sending the next subtask to the **same agent**. If other work
+  changed its files in the meantime, tell it which.
+- **Don't split a small task**: every stop costs a round trip.
+
 ## Continue, fork or fresh agent
 
 Choose for each task which agent gets it:
