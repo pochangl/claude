@@ -36,8 +36,17 @@ The Android bundle is signed by the project's own Gradle signing config
   `store-uploads.json` **before** building and stop if it is not. Do not bump the
   version yourself unless the user asks (a project's own version-bump rules
   still apply); say what is needed instead.
-- Run the script from the project root as a background command (a build takes
-  minutes), and report the result: version, store, and where it went.
+- The tests run before every upload: after the build-number check and before the
+  build, both scripts run `flutter analyze` (errors and warnings stop it, infos
+  do not) and `flutter test`. One fails: nothing is built or uploaded; report the
+  failure. They also run with `--ipa` and `--no-build`, as they check the commit.
+  A project without a `test/` folder is only analyzed.
+- `--skip-tests` leaves both out. Use it **only when the user says in the current
+  message to skip the tests**, never on your own because of time or a failing
+  test. The script's last line then says NOT TESTED; say so in the report too.
+- Run the script from the project root as a background command (the tests
+  and a build take minutes), and report the result: version, store, where it went,
+  and whether it was tested.
 
 ## Steps
 
@@ -47,7 +56,7 @@ The Android bundle is signed by the project's own Gradle signing config
    and lists which files are still missing. Tell the user
    exactly which files to put there and stop until they say it is done.
 2. App Store Connect / TestFlight:
-   `python3 ~/.claude/skills/store-upload/upload_ios.py`
+   `python3 ~/.claude/skills/store-upload/upload_ios.py [--skip-tests]`
    — `flutter build ipa`. When that also exported a signed `.ipa` (this Mac
    can sign for distribution: Xcode signed in to the team, or a distribution
    certificate in the keychain), the script uploads it with `xcrun altool`
@@ -65,7 +74,7 @@ The Android bundle is signed by the project's own Gradle signing config
    Admin key or Xcode signed in again.
 3. Google Play: write the release notes first (below), then
    `python3 ~/.claude/skills/store-upload/upload_android.py --notes <file>
-   [--track production] [--language en-US] [--rollout 1.0] [--no-build]`
+   [--track production] [--language en-US] [--rollout 1.0] [--no-build] [--skip-tests]`
    — builds with the project's `./build_android` if it has one, else
    `flutter build appbundle`; checks the build number against both
    `store-uploads.json` and the highest versionCode already on Play; then

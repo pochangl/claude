@@ -1,12 +1,13 @@
 """Shared by the store upload scripts: the project, its version and
 the credentials folder (see ~/.claude/skills/credentials). Prints no secret."""
 
+import argparse
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import NoReturn
+from typing import NoReturn, Optional
 
 UPLOADS = "store-uploads.json"
 
@@ -85,3 +86,27 @@ def record_upload(store: str, name: str, build: int) -> None:
 def run(cmd: list[str], cwd: Path) -> None:
     print("$ " + " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
+
+
+def add_skip_tests(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--skip-tests", action="store_true",
+                        help="upload without running flutter analyze and flutter test first")
+
+
+def run_tests(app: Path, skip: bool) -> Optional[str]:
+    """Stops the upload when the analyzer or a test fails. Returns what was left
+    untested, to be printed last, or None when everything ran."""
+    if skip:
+        print("--skip-tests: no flutter analyze, no flutter test", flush=True)
+        return "NOT TESTED: this upload skipped flutter analyze and flutter test (--skip-tests)"
+    commands = [["flutter", "analyze", "--no-fatal-infos"]]
+    if (app / "test").is_dir():
+        commands.append(["flutter", "test"])
+    else:
+        print(f"no test/ folder in {app}: flutter analyze only", flush=True)
+    for cmd in commands:
+        try:
+            run(cmd, app)
+        except subprocess.CalledProcessError:
+            fail(f"{' '.join(cmd)} failed (see the output above); nothing was built or uploaded")
+    return None if len(commands) == 2 else "no tests ran: the project has no test/ folder"

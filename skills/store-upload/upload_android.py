@@ -2,11 +2,13 @@
 
 Usage (from the project):
   python3 ~/.claude/skills/store-upload/upload_android.py --notes NOTES_FILE
-      [--track production] [--language en-US] [--rollout 1.0] [--no-build]
+      [--track production] [--language en-US] [--rollout 1.0] [--no-build] [--skip-tests]
 
 NOTES_FILE holds the release notes, plain text of at most 500 characters.
 --rollout below 1.0 makes a staged rollout of that fraction of users.
 --no-build uploads the appbundle already built at build/app/outputs/bundle/release/.
+--skip-tests leaves out flutter analyze and flutter test, which otherwise run first and
+stop the upload when one fails, also with --no-build.
 The bundle is signed by the project's own Gradle signing config (android/key.properties).
 """
 
@@ -20,7 +22,9 @@ import jwt
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import check_build_number, credential_fields, fail, project_root, record_upload, run, version  # noqa: E402
+from common import (  # noqa: E402
+    add_skip_tests, check_build_number, credential_fields, fail, project_root, record_upload, run, run_tests, version,
+)
 
 STORE = "google-play"
 API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications"
@@ -67,6 +71,7 @@ def main() -> None:
     parser.add_argument("--language", default="en-US")
     parser.add_argument("--rollout", type=float, default=1.0)
     parser.add_argument("--no-build", action="store_true")
+    add_skip_tests(parser)
     args = parser.parse_args()
 
     app = project_root()
@@ -88,6 +93,7 @@ def main() -> None:
         if build <= highest:
             fail(f"build number {build} is not above the highest on Google Play ({highest}); bump pubspec.yaml first")
 
+        untested = run_tests(app, args.skip_tests)
         if not args.no_build:
             script = app / "build_android"
             run([str(script)] if script.exists() else ["flutter", "build", "appbundle"], app)
@@ -127,6 +133,8 @@ def main() -> None:
     print(f"released {name} ({build}) on the {args.track} track")
     if not sent_for_review:
         print("NOT sent for review: Play Console → Publishing overview → Submit changes for review (check what else it sends first)")
+    if untested:
+        print(untested)
 
 
 if __name__ == "__main__":

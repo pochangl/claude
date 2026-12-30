@@ -1,9 +1,11 @@
 """Builds the Flutter app for iOS and uploads it to App Store Connect: the .ipa
 `flutter build ipa` signed, when it could, else the archive signed in the cloud.
 
-Usage (from the project): python3 ~/.claude/skills/store-upload/upload_ios.py [--ipa FILE | --check]
+Usage (from the project): python3 ~/.claude/skills/store-upload/upload_ios.py [--ipa FILE | --check] [--skip-tests]
   --ipa    upload a signed .ipa already built for this pubspec version, without building
   --check  sign the last archive without uploading, to test the signing setup
+  --skip-tests  leave out flutter analyze and flutter test, which otherwise run first and stop
+                the upload when one fails, also with --ipa
 """
 
 import argparse
@@ -17,7 +19,10 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import check_build_number, credential, credential_fields, fail, project_root, record_upload, run, version  # noqa: E402
+from common import (  # noqa: E402
+    add_skip_tests, check_build_number, credential, credential_fields, fail, project_root, record_upload, run, run_tests,
+    version,
+)
 
 STORE = "app-store-connect"
 ARCHIVE = "build/ios/archive/Runner.xcarchive"
@@ -93,6 +98,7 @@ def main() -> None:
     parser.add_argument("--ipa", type=Path, help="a signed .ipa of this version to upload without building")
     parser.add_argument("--check", action="store_true",
                         help="sign the last archive without uploading, to test the signing setup")
+    add_skip_tests(parser)
     args = parser.parse_args()
     app = project_root()
     if args.check:
@@ -114,6 +120,9 @@ def main() -> None:
         ipa_name_build = ipa_version(args.ipa)
         if ipa_name_build != (name, build):
             fail(f"{args.ipa} is {ipa_name_build}, not {name} ({build}) from pubspec.yaml")
+    untested = run_tests(app, args.skip_tests)
+
+    if args.ipa:
         uploaded = upload_ipa(args.ipa.resolve(), key, ids, app)
     else:
         started = time.time()
@@ -132,6 +141,8 @@ def main() -> None:
         fail("upload failed (see the output above)")
     record_upload(STORE, name, build)
     print(f"uploaded {name} ({build}); it appears in TestFlight once App Store Connect has processed it")
+    if untested:
+        print(untested)
 
 
 if __name__ == "__main__":
