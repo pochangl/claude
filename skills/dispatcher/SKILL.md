@@ -96,9 +96,34 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
      start the next iteration from the queue and show the board.
 - Read-only tasks don't wait for iterations or commits; run them whenever.
 
+## Fork or fresh agent
+
+Choose for each task whether its agent starts with this conversation:
+
+- **Fork** (`subagent_type: "fork"`) — it inherits the whole conversation, so
+  nothing the user said has to be retold and nothing is lost in the retelling.
+  Use it when the task continues what is being discussed: a tweak to something
+  just built, a fix that rests on decisions, preferences or findings made
+  here.
+- **Fresh agent** (any other type) — it knows only its brief. Use it when the
+  task stands on its own (a lookup, research, work in another area), and
+  always for a review or audit, which should not be anchored on this
+  session's own reasoning.
+
+Every fork carries the whole conversation, so its cost grows with the
+conversation's length: late in a long session, prefer a fresh agent with a
+good brief unless the task really leans on the history. A fork runs on this
+session's model, whatever `model` says.
+
+A fork is still a subagent, and it has read these rules as its own. Say in its
+prompt that it is the worker, not the dispatcher: do the task itself, do not
+dispatch, do not commit or push.
+
 ## Briefing a subagent
 
-The subagent knows only what the brief says. Each brief contains:
+A fresh agent knows only what the brief says, so its brief contains everything
+below. A fork's can be short — the task, the acceptance check, the files it may
+touch, and what it must not do:
 
 - The goal and the acceptance check (what "done" looks like).
 - The repo path and the files/modules it may touch — and that it must
