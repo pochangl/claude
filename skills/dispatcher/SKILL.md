@@ -96,10 +96,16 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
      start the next iteration from the queue and show the board.
 - Read-only tasks don't wait for iterations or commits; run them whenever.
 
-## Fork or fresh agent
+## Continue, fork or fresh agent
 
-Choose for each task whether its agent starts with this conversation:
+Choose for each task which agent gets it:
 
+- **Continue an earlier subagent** (SendMessage to its id) — it still has its
+  own work in context: the code it read, what it tried and why. Use it first
+  when the task follows on from what that agent did: a fix to its change, the
+  next step of the same design, more runs of the same test. Send only what is
+  new since its last report. Not for a review of its own work, and not once
+  its context is full of unrelated older tasks: brief a fresh one then.
 - **Fork** (`subagent_type: "fork"`) — it inherits the whole conversation, so
   nothing the user said has to be retold and nothing is lost in the retelling.
   Use it when the task continues what is being discussed: a tweak to something
@@ -108,7 +114,7 @@ Choose for each task whether its agent starts with this conversation:
 - **Fresh agent** (any other type) — it knows only its brief. Use it when the
   task stands on its own (a lookup, research, work in another area), and
   always for a review or audit, which should not be anchored on this
-  session's own reasoning.
+  session's own reasoning, nor on the agent's that wrote the change.
 
 Every fork carries the whole conversation, so its cost grows with the
 conversation's length: late in a long session, prefer a fresh agent with a
