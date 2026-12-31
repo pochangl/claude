@@ -32,7 +32,8 @@ dispatcher always can, because the long work runs in subagents.
   is still running and what it was asked to do — never guess its result.
 - **Subagents never commit or push.** Committing is the dispatcher's
   iteration step (below), so one iteration lands as one checked commit
-  round.
+  round. The one exception is a draft, on its own worktree branch (see
+  "Drafting ahead in a worktree"), never pushed.
 - **Don't wait for the user's review.** Once a task is finished and checked,
   let the iteration step commit it and go straight on to the next. The user
   looks back later; what they want changed comes in as a new task. Never hold
@@ -56,20 +57,22 @@ Then one row per task:
 | # | Task | Touches (repo / files / resources) | Status | Iteration | Agent |
 |---|------|------------------------------------|--------|-----------|-------|
 
-Status is one of `queued`, `running`, `done`, `failed`, `committed`.
+Status is one of `queued`, `drafting` (being written in a worktree ahead of its
+turn), `drafted` (written there, waiting for its turn), `running`, `done`,
+`failed`, `committed`. For a draft, note the worktree's path and branch too.
 Agent is how the task was dispatched — fresh agent, fork, continued agent, or
 the main session itself — plus the agent's id; when another agent committed
 it, name both.
 
 **Show every change at once.** When the queue changes — a task added, started,
-queued, done, failed, committed or dropped — the reply of that same turn
-carries the current board as a short table, without being asked. No change, no
-table.
+queued, drafted, done, failed, committed or dropped — the reply of that same
+turn carries the current board as a short table, without being asked. No
+change, no table.
 
 - Write it for the user: number, the task in plain words in the user's
-  language, status, how it was dispatched (the Agent column, in plain words),
-  and what a queued task waits for. Leave out the board file's internals
-  (touches, agent ids).
+  language, status and how it was dispatched (both in plain words too), and what
+  a queued or drafted task waits for. Leave out the board file's internals
+  (touches, agent ids, worktree paths).
 - You only wake when the user writes or an agent reports, so that is when it
   is shown; do not poll to show it sooner.
 
@@ -94,9 +97,11 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
 - **Iteration = a batch of mutually non-conflicting tasks run in parallel.**
   Launch them all in one message.
 - A task that conflicts with anything in the current iteration is `queued`
-  for a later one. A newly requested task that conflicts with nothing running
-  may join the current iteration.
-- **When every task in the iteration is `done` or `failed`:**
+  for a later one, and drafted meanwhile if it can be (below). A newly
+  requested task that conflicts with nothing running may join the current
+  iteration.
+- **When every task in the iteration is `done` or `failed`** (drafts are not
+  part of it, and never hold it up):
   1. Summarize the iteration to the user (what changed, what failed).
   2. Dispatch **one** commit subagent that loads the `commit` skill and
      commits the `done` tasks' changes, following that skill's granularity
@@ -105,6 +110,30 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
   3. When the commit agent reports back, mark those tasks `committed`, then
      start the next iteration from the queue and show the board.
 - Read-only tasks don't wait for iterations or commits; run them whenever.
+
+### Drafting ahead in a worktree
+
+Don't leave a queued task idle when it doesn't depend on the unfinished work
+it waits for: have its code written in a git worktree now, and debugged when
+its turn comes.
+
+- **When:** it is queued only over a shared file or a shared resource
+  (emulator, port, dev server). If it builds on the other task's result (its
+  API, its new component, its decision), it stays `queued`. Not worth it for a
+  task of a few lines.
+- **Ahead of its turn, in the worktree:** write the code, lint, type-check, and
+  run unit tests that need no shared resource. No emulator, dev server, shared
+  database or port. The agent may commit on the worktree's own branch, and
+  never pushes it.
+- **When its turn comes:** it joins the iteration as `running`. Preferably the
+  same agent brings it into the main working tree as uncommitted changes (e.g.
+  `git merge --squash`), resolves conflicts against what landed meanwhile,
+  then runs, debugs and inspects it there. Only then is it `done`, and the
+  normal commit step follows. Remove the worktree and its branch once it is
+  committed.
+- **Making the worktree:** the Agent tool's `isolation: "worktree"` works on
+  this session's own repo. For another repo, brief the agent to run `git
+  worktree add` there, at a path outside the main working tree.
 
 ### Subtasks: places to stop
 
@@ -165,12 +194,10 @@ touch, and what it must not do:
   spreading into another task's files.
 - That it must follow the Optimization Rules in the user's CLAUDE.md before
   writing code.
-- **Do not commit or push.** Report back: files changed, what was done, how it
-  was verified, anything left open or needing the user's decision.
+- **Do not commit or push** (a draft may commit on its worktree branch). Report
+  back: files changed, what was done, how it was verified, anything left open
+  or needing the user's decision.
 - Anything already ruled out or decided in this conversation.
-
-Use `isolation: "worktree"` only when two tasks must edit the same repo and
-truly can't be ordered — normally just queue the second one.
 
 ## When the user talks
 
@@ -179,7 +206,7 @@ truly can't be ordered — normally just queue the second one.
   read-only task.
 - **New task** — add it to the board, run the conflict check, then either
   start it (joining the current iteration) or report it as queued behind task
-  #N. Reply in the same turn, with the board.
+  #N, drafted meanwhile if it can be. Reply in the same turn, with the board.
 - **Status** — show the board even if nothing changed: running, queued, done
   since last report.
 - **Change of plan for a running task** — use SendMessage to that agent; if it
