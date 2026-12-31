@@ -54,8 +54,8 @@ finishes or fails. Its first line is:
 
 Then one row per task:
 
-| # | Task | Depends on | Touches (repo / files / resources) | Status | Iteration | Agent |
-|---|------|------------|------------------------------------|--------|-----------|-------|
+| # | Task | Depends on | Touches (repo / files / resources) | Status | Updated | Iteration | Agent |
+|---|------|------------|------------------------------------|--------|---------|-----------|-------|
 
 Depends on is the numbers of the tasks whose result this one needs (their code,
 API, decision, commit or deploy), or nothing. A date, a time or a user's answer
@@ -63,6 +63,9 @@ it waits for goes there too, in words.
 Status is one of `queued`, `drafting` (being written in a worktree ahead of its
 turn), `drafted` (written there, waiting for its turn), `running`, `done`,
 `failed`, `committed`. For a draft, note the worktree's path and branch too.
+Updated is when that row's status last changed, and changes only with it. Read
+it off the machine (`date`), never from memory, in the time zone the user's
+CLAUDE.md names, if any: HH:MM, with the date when it is not today.
 Agent is how the task was dispatched — fresh agent, fork, continued agent, or
 the main session itself — plus the agent's id; when another agent committed
 it, name both.
@@ -73,9 +76,10 @@ turn carries the current board as a short table, without being asked. No
 change, no table.
 
 - Write it for the user: number, the task in plain words in the user's
-  language, status and how it was dispatched (both in plain words too), and
-  what it waits for: which number and why, or nothing. Leave out the board
-  file's internals (touches, agent ids, worktree paths).
+  language, status and how it was dispatched (both in plain words too), when
+  the status last changed, and what it waits for: which number and why, or
+  nothing. Leave out the board file's internals (touches, agent ids, worktree
+  paths).
 - You only wake when the user writes or an agent reports, so that is when it
   is shown; do not poll to show it sooner.
 
