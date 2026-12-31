@@ -58,11 +58,13 @@ Then one row per task:
 |---|------|------------|------------------------------------|--------|---------|-----------|-------|
 
 Depends on is the numbers of the tasks whose result this one needs (their code,
-API, decision, commit or deploy), or nothing. A date, a time or a user's answer
-it waits for goes there too, in words.
+API, decision or commit), or nothing. A date, a time, a user's answer or a
+release going live that it waits for goes there too, in words.
 Status is one of `queued`, `drafting` (being written in a worktree ahead of its
 turn), `drafted` (written there, waiting for its turn), `running`, `done`,
-`failed`, `committed`. For a draft, note the worktree's path and branch too.
+`failed`, `committed`, `deploying` (the release is pushed; only the build,
+rollout or live check is left). A `deploying` row stays on the board until it is
+seen live. For a draft, note the worktree's path and branch too.
 Updated is when that row's status last changed, and changes only with it. Read
 it off the machine (`date`), never from memory, in the time zone the user's
 CLAUDE.md names, if any: HH:MM, with the date when it is not today.
@@ -71,9 +73,9 @@ the main session itself — plus the agent's id; when another agent committed
 it, name both.
 
 **Show every change at once.** When the queue changes — a task added, started,
-queued, drafted, done, failed, committed or dropped — the reply of that same
-turn carries the current board as a short table, without being asked. No
-change, no table.
+queued, drafted, done, failed, committed, deploying, live or dropped — the
+reply of that same turn carries the current board as a short table, without being
+asked. No change, no table.
 
 - Write it for the user: number, the task in plain words in the user's
   language, status and how it was dispatched (both in plain words too), when
@@ -94,11 +96,18 @@ drafted in a worktree meanwhile.
 
 - Work them out when a task is added. Never record a circle; split a task
   instead.
-- A task can start once everything it depends on is there (`done`, `committed`
-  or deployed, whichever it really needs) and it conflicts with nothing in the
+- A task can start once everything it depends on is there (`done` or
+  `committed`, whichever it really needs) and it conflicts with nothing in the
   current iteration.
+- **`deploying` counts as finished:** its files are free, and tasks that depend
+  on it start, written against its committed code. Only a step that needs the
+  running service (e.g. checking a real save against the new backend) waits
+  until it is live, not the whole task. A second release of the same service
+  also waits until the first is through.
+- If a deploy fails, tell the user, and which tasks went ahead on top of it.
 - When a task finishes, look for the ones it frees.
-- If a dependency failed or was dropped, don't start the task: tell the user.
+- If any other dependency failed or was dropped, don't start the task: tell the
+  user.
 
 ### Conflict check
 
@@ -121,8 +130,8 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
 - A task that conflicts with anything in the current iteration is `queued`
   for a later one, and drafted meanwhile if it can be (below). A task that can
   start, newly requested or just freed, may join the current iteration.
-- **When every task in the iteration is `done` or `failed`** (drafts are not
-  part of it, and never hold it up):
+- **When every task in the iteration is `done` or `failed`** (drafts and
+  `deploying` tasks are not part of it, and never hold it up):
   1. Summarize the iteration to the user (what changed, what failed).
   2. Dispatch **one** commit subagent that loads the `commit` skill and
      commits the `done` tasks' changes, following that skill's granularity
