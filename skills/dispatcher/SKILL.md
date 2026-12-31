@@ -31,8 +31,14 @@ dispatcher always can, because the long work runs in subagents.
   not poll, do not sleep. If the user asks about a task still running, say it
   is still running and what it was asked to do — never guess its result.
 - **Subagents never commit or push.** Committing is the dispatcher's
-  iteration step (below), so one iteration lands as one reviewed commit
+  iteration step (below), so one iteration lands as one checked commit
   round.
+- **Don't wait for the user's review.** Once a task is finished and checked,
+  let the iteration step commit it and go straight on to the next. The user
+  looks back later; what they want changed comes in as a new task. Never hold
+  a commit or a queued task for "have a look first". Stop only for a decision
+  only the user can make, a result that failed or could not be verified, or an
+  action they have not approved, such as a release to production.
 - **Every reply still follows the user's CLAUDE.md** — including the leading
   commit-status line.
 
@@ -51,6 +57,9 @@ Then one row per task:
 |---|------|------------------------------------|--------|-----------|-------|
 
 Status is one of `queued`, `running`, `done`, `failed`, `committed`.
+Agent is how the task was dispatched — fresh agent, fork, continued agent, or
+the main session itself — plus the agent's id; when another agent committed
+it, name both.
 
 **Show every change at once.** When the queue changes — a task added, started,
 queued, done, failed, committed or dropped — the reply of that same turn
@@ -58,8 +67,9 @@ carries the current board as a short table, without being asked. No change, no
 table.
 
 - Write it for the user: number, the task in plain words in the user's
-  language, status, and what a queued task waits for. Leave out the board
-  file's internal columns (touches, agent ids).
+  language, status, how it was dispatched (the Agent column, in plain words),
+  and what a queued task waits for. Leave out the board file's internals
+  (touches, agent ids).
 - You only wake when the user writes or an agent reports, so that is when it
   is shown; do not poll to show it sooner.
 
