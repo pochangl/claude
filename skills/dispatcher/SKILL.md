@@ -54,9 +54,12 @@ finishes or fails. Its first line is:
 
 Then one row per task:
 
-| # | Task | Touches (repo / files / resources) | Status | Iteration | Agent |
-|---|------|------------------------------------|--------|-----------|-------|
+| # | Task | Depends on | Touches (repo / files / resources) | Status | Iteration | Agent |
+|---|------|------------|------------------------------------|--------|-----------|-------|
 
+Depends on is the numbers of the tasks whose result this one needs (their code,
+API, decision, commit or deploy), or nothing. A date, a time or a user's answer
+it waits for goes there too, in words.
 Status is one of `queued`, `drafting` (being written in a worktree ahead of its
 turn), `drafted` (written there, waiting for its turn), `running`, `done`,
 `failed`, `committed`. For a draft, note the worktree's path and branch too.
@@ -70,13 +73,28 @@ turn carries the current board as a short table, without being asked. No
 change, no table.
 
 - Write it for the user: number, the task in plain words in the user's
-  language, status and how it was dispatched (both in plain words too), and what
-  a queued or drafted task waits for. Leave out the board file's internals
-  (touches, agent ids, worktree paths).
+  language, status and how it was dispatched (both in plain words too), and
+  what it waits for: which number and why, or nothing. Leave out the board
+  file's internals (touches, agent ids, worktree paths).
 - You only wake when the user writes or an agent reports, so that is when it
   is shown; do not poll to show it sooner.
 
 ## Scheduling
+
+Two different things hold a task back. A **dependency**: it needs another
+task's result, so it can't be started or drafted before that is there. A
+**conflict**: the two only can't work in the same place at once, so it can be
+drafted in a worktree meanwhile.
+
+### Dependencies
+
+- Work them out when a task is added. Never record a circle; split a task
+  instead.
+- A task can start once everything it depends on is there (`done`, `committed`
+  or deployed, whichever it really needs) and it conflicts with nothing in the
+  current iteration.
+- When a task finishes, look for the ones it frees.
+- If a dependency failed or was dropped, don't start the task: tell the user.
 
 ### Conflict check
 
@@ -97,9 +115,8 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
 - **Iteration = a batch of mutually non-conflicting tasks run in parallel.**
   Launch them all in one message.
 - A task that conflicts with anything in the current iteration is `queued`
-  for a later one, and drafted meanwhile if it can be (below). A newly
-  requested task that conflicts with nothing running may join the current
-  iteration.
+  for a later one, and drafted meanwhile if it can be (below). A task that can
+  start, newly requested or just freed, may join the current iteration.
 - **When every task in the iteration is `done` or `failed`** (drafts are not
   part of it, and never hold it up):
   1. Summarize the iteration to the user (what changed, what failed).
@@ -109,18 +126,16 @@ formatter run, a branch switch). Read-only tasks (research, review, answering
      user first.
   3. When the commit agent reports back, mark those tasks `committed`, then
      start the next iteration from the queue and show the board.
-- Read-only tasks don't wait for iterations or commits; run them whenever.
+- Read-only tasks don't wait for iterations or commits; run them as soon as
+  their dependencies are there.
 
 ### Drafting ahead in a worktree
 
-Don't leave a queued task idle when it doesn't depend on the unfinished work
-it waits for: have its code written in a git worktree now, and debugged when
-its turn comes.
+Don't leave a queued task idle when only a conflict holds it back: have its
+code written in a git worktree now, and debugged when its turn comes.
 
-- **When:** it is queued only over a shared file or a shared resource
-  (emulator, port, dev server). If it builds on the other task's result (its
-  API, its new component, its decision), it stays `queued`. Not worth it for a
-  task of a few lines.
+- **When:** no dependency is still open. Not worth it for a task of a few
+  lines.
 - **Ahead of its turn, in the worktree:** write the code, lint, type-check, and
   run unit tests that need no shared resource. No emulator, dev server, shared
   database or port. The agent may commit on the worktree's own branch, and
@@ -143,7 +158,8 @@ instead of waiting for the whole task.
 - **Each subtask ends in a state that works and could be committed.** If a cut
   would leave the code broken, it is in the wrong place.
 - On the board they are rows of their own under the task's number: 3a, 3b, 3c,
-  each with its own touches. A later one is `queued` behind the one before it.
+  each with its own touches. A later one is `queued`, but depends on the one
+  before only if it needs its result; being next in line is not a dependency.
 - Brief the agent on the whole task and its subtasks, but have it do **only
   the first, then stop and report**.
 - When it reports, look at the queue before going on. If the user has added
@@ -204,9 +220,10 @@ touch, and what it must not do:
 - **Question** — answer from the board and finished agents' reports; a short
   inline lookup is fine. If the answer needs real digging, dispatch it as a
   read-only task.
-- **New task** — add it to the board, run the conflict check, then either
-  start it (joining the current iteration) or report it as queued behind task
-  #N, drafted meanwhile if it can be. Reply in the same turn, with the board.
+- **New task** — add it to the board, work out its dependencies and conflicts,
+  then either start it (joining the current iteration) or report it as queued
+  and what it waits for, drafted meanwhile if it can be. Reply in the same
+  turn, with the board.
 - **Status** — show the board even if nothing changed: running, queued, done
   since last report.
 - **Change of plan for a running task** — use SendMessage to that agent; if it
